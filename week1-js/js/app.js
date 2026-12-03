@@ -282,28 +282,67 @@ if (rawOnionInput === null || rawOnionInput.trim() === "") {
         discount = subtotal * 0.1;
       }
 
-    let fee;
-    if (distanceKm > 10) {
-      fee = null;
-    } else if (subtotal >= 1000 || distanceKm <= 2) {
-      fee = 0;
-    } else if (distanceKm <= 5) {
-      fee = 100;
-    } else {
-      fee = 200;
-    }
+      let fee;
+      if (distanceKm > 10) {
+        fee = null;
+      } else if (subtotal >= 1000 || distanceKm <= 2) {
+        fee = 0;
+      } else if (distanceKm <= 5) {
+        fee = 100;
+      } else {
+        fee = 200;
+      }
 
-    const name = customer.trim();
-    if (fee === null) {
-      console.log(`Sorry ${name}, we only deliver within 10 km.`);
-    } else {
-      const total = subtotal - discount + fee;
-      console.log(`Customer: ${name}
+      const name = customer.trim();
+      if (fee === null) {
+        console.log(`Sorry ${name}, we only deliver within 10 km.`);
+      } else {
+        const total = subtotal - discount + fee;
+        console.log(`Customer: ${name}
 Tomatoes: KSh ${subtotal}
 Discount: KSh ${discount}
 Delivery: KSh ${fee}
 Total:    KSh ${total.toFixed(2)}`);
+        const rawPayment = prompt("Payment method (mpesa / cash / card):");
+        const paymentMethod = rawPayment ? rawPayment.trim().toLowerCase() : "";
+
+        let paymentStatus;
+        let paymentNote;
+
+        switch (paymentMethod) {
+          case "mpesa":
+            paymentStatus = "pending_prompt";
+            paymentNote = "Send M-Pesa STK push or pay via Till.";
+            break;
+          case "cash":
+          case "pay on delivery":
+            paymentStatus = "cash_on_delivery";
+            paymentNote = "Collect cash upon order fulfillment.";
+            break;
+          case "card":
+            paymentStatus = "card_terminal";
+            paymentNote = "Process via card terminal.";
+            break;
+          default:
+            paymentStatus = "invalid_method";
+            paymentNote = "Unsupported payment method selected.";
+        }
+
+        console.log({ paymentMethod, paymentStatus, paymentNote });
+      }
     }
   }
-}
+})();
+(() => {
+  const basketItems = 1;
+  const basketTotal = 850;
+  const isOrderPaid = false;
+
+  const itemLabel = basketItems === 1 ? "item" : "items";
+  const paymentBadge = isOrderPaid ? "PAID" : "UNPAID";
+  const deliveryLabel =
+    basketTotal >= 1000 ? "Free delivery" : `Delivery: KSh 100`;
+  console.log(
+    `${basketItems} ${itemLabel} | ${paymentBadge} | ${deliveryLabel}`,
+  );
 })();
