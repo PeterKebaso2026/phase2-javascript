@@ -359,3 +359,26 @@ Total:    KSh ${total.toFixed(2)}`);
   console.log(zeroKm || 1); // 1 -> wrongly overrides a valid 0 km distance!
   console.log(zeroKm ?? 1); // 0 -> preserves a valid 0 km distance
 })();
+(() => {
+  const isOpen = true;
+  const stockKg = 20;
+  const kilos = 3;
+  const isRegular = true;
+  const total = 1200;
+
+  if (!isOpen) {
+    console.log("Sorry, we are closed");
+  } else if (stockKg < kilos) {
+    console.log("Not enough stock");
+  } else {
+    console.log("Order accepted");
+  }
+
+  const isReturningCustomer = isRegular;
+  const meetsSpendThreshold = total >= 1000;
+  const qualifiesForLoyaltyDiscount =
+    isReturningCustomer && meetsSpendThreshold;
+
+  const discount = qualifiesForLoyaltyDiscount ? total * 0.1 : 0;
+  console.log(`Loyalty discount: KSh ${discount}`);
+})();
