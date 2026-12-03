@@ -346,3 +346,16 @@ Total:    KSh ${total.toFixed(2)}`);
     `${basketItems} ${itemLabel} | ${paymentBadge} | ${deliveryLabel}`,
   );
 })();
+(() => {
+  const typedName = "";
+  const displayName = typedName.trim() || "Guest";
+  console.log(displayName); // "Guest"
+  let rawDistance; // undefined (or null)
+  const deliveryKm = rawDistance ?? 1;
+  console.log(deliveryKm); // 1
+
+  // Why || would be wrong if distance is 0:
+  const zeroKm = 0;
+  console.log(zeroKm || 1); // 1 -> wrongly overrides a valid 0 km distance!
+  console.log(zeroKm ?? 1); // 0 -> preserves a valid 0 km distance
+})();
