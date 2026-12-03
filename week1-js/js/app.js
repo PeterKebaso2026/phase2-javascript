@@ -382,3 +382,42 @@ Total:    KSh ${total.toFixed(2)}`);
   const discount = qualifiesForLoyaltyDiscount ? total * 0.1 : 0;
   console.log(`Loyalty discount: KSh ${discount}`);
 })();
+(() => {
+  const rawChoice = prompt(
+    "Choose payment method:\n1 - Cash\n2 - M-Pesa\n3 - Card",
+  );
+  const choice = Number(rawChoice);
+  const itemCount = 2;
+  let deliveryNote; // undefined (missing note)
+
+  console.log(
+    "rawChoice:",
+    rawChoice,
+    "| typeof:",
+    typeof rawChoice,
+    "| choice:",
+    choice,
+  );
+
+  let paymentInstructions;
+  switch (choice) {
+    case 1:
+      paymentInstructions = "Pay cash upon delivery at the gate.";
+      break;
+    case 2:
+      paymentInstructions =
+        "Send via M-Pesa Till/Paybill and enter the confirmation code.";
+      break;
+    case 3:
+      paymentInstructions = "Tap or insert your card on the POS terminal.";
+      break;
+    default:
+      paymentInstructions =
+        "Invalid selection. Please choose 1 (Cash), 2 (M-Pesa), or 3 (Card).";
+  }
+
+  const itemSummary = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
+  const noteText = deliveryNote ?? "No delivery note";
+
+  console.log(`${itemSummary} | ${paymentInstructions} | Note: ${noteText}`);
+})();
