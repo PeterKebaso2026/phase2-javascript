@@ -1,62 +1,21 @@
-// Uses return: hands back a value so callers can store, reuse, or format it
-function calculateDeliveryFee(distanceKm) {
-  if (distanceKm <= 2) {
-    return 50;
+// Constants & Arrow Helpers
+const VAT_RATE = 0.16;
+
+const KSH_OPTIONS = {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+};
+
+const calculateVat = (amount, rate = VAT_RATE) => amount * rate;
+
+const formatKsh = (amount) => {
+  if (amount === null || amount === undefined || Number.isNaN(Number(amount))) {
+    return "N/A";
   }
-  return 50 + (distanceKm - 2) * 20;
-}
+  return `KSh ${Number(amount).toLocaleString("en-KE", KSH_OPTIONS)}`;
+};
 
-// Uses console.log(): prints to the console, but returns undefined
-function logDeliveryFee(distanceKm) {
-  const fee = calculateDeliveryFee(distanceKm);
-  console.log(`Delivery fee for ${distanceKm} km: KES ${fee}`);
-}
-
-const feeFor4Km = calculateDeliveryFee(4); // 90 (usable value!)
-const totalOrder = 250 + feeFor4Km; // 340
-console.log("Total order:", totalOrder);
-
-logDeliveryFee(4); // Logs message, but returns undefined
-const brokenTotal = 250 + logDeliveryFee(4); // 250 + undefined = NaN
-logDeliveryFee(6);
-console.log("Fee for 2 km:", calculateDeliveryFee(2));
-function calculateSubtotal(price, quantity) {
-  return price * quantity;
-}
-
-const produceSubtotal = calculateSubtotal(120, 3); // 360
-const grandTotal = produceSubtotal + calculateDeliveryFee(4); // 360 + 90 = 450
-console.log("Produce subtotal:", produceSubtotal);
-console.log("Grand total (with 4 km delivery):", grandTotal);
-function formatCurrency(amount) {
-  return `KES ${amount}`;
-}
-
-console.log("Formatted grand total:", formatCurrency(grandTotal));
-function buildOrderSummary(price, quantity, distanceKm) {
-  const subtotal = calculateSubtotal(price, quantity);
-  const deliveryFee = calculateDeliveryFee(distanceKm);
-  const total = subtotal + deliveryFee;
-
-  return {
-    subtotal: formatCurrency(subtotal),
-    deliveryFee: formatCurrency(deliveryFee),
-    total: formatCurrency(total),
-  };
-}
-
-console.log("Order summary:", buildOrderSummary(120, 3, 4));
-function renderOrderSummary(summary) {
-  const container = document.getElementById("order-summary");
-  container.innerHTML = `
-    <h2>Order Summary</h2>
-    <p><strong>Subtotal:</strong> ${summary.subtotal}</p>
-    <p><strong>Delivery Fee:</strong> ${summary.deliveryFee}</p>
-    <p><strong>Total:</strong> ${summary.total}</p>
-  `;
-}
-
-renderOrderSummary(buildOrderSummary(120, 3, 4));
+// Order & Pricing Functions
 function calculateSubtotal(price, quantity) {
   if (price <= 0 || quantity <= 0) {
     return 0;
@@ -65,35 +24,10 @@ function calculateSubtotal(price, quantity) {
 }
 
 function calculateDeliveryFee(distanceKm) {
-  if (distanceKm <= 0) {
-    return 0;
-  }
-  // Keeps your existing distance pricing behavior for positive distances
-  return 50 + (distanceKm - 2) * 20;
-}
-
-function buildOrderSummary(price, quantity, distanceKm) {
-  const subtotal = calculateSubtotal(price, quantity);
-  const deliveryFee = subtotal === 0 ? 0 : calculateDeliveryFee(distanceKm);
-  const total = subtotal + deliveryFee;
-
-  return {
-    subtotal: formatCurrency(subtotal),
-    deliveryFee: formatCurrency(deliveryFee),
-    total: formatCurrency(total),
-  };
-}
-function calculateDeliveryFee(distanceKm) {
-  if (distanceKm <= 0) {
-    return null;
-  }
-  if (distanceKm <= 2) {
-    return 0;
-  } else if (distanceKm <= 5) {
-    return 100;
-  } else if (distanceKm <= 10) {
-    return 200;
-  }
+  if (distanceKm <= 0) return null;
+  if (distanceKm <= 2) return 0;
+  if (distanceKm <= 5) return 100;
+  if (distanceKm <= 10) return 200;
   return null;
 }
 
@@ -104,39 +38,83 @@ function calculateDiscount(subtotal, isRegular) {
   return 0;
 }
 
-function calculateVat(amount, vatRate = 0.16) {
-  return amount * vatRate;
+function buildOrderSummary(price, quantity, distanceKm, isRegular = false) {
+  const subtotal = calculateSubtotal(price, quantity);
+  const discount = calculateDiscount(subtotal, isRegular);
+  const taxableAmount = subtotal - discount;
+  const vat = calculateVat(taxableAmount);
+  const rawFee = calculateDeliveryFee(distanceKm);
+  const safeFee = subtotal === 0 || rawFee === null ? 0 : rawFee;
+  const total = taxableAmount + vat + safeFee;
+
+  return {
+    subtotal: formatKsh(subtotal),
+    discount: formatKsh(discount),
+    vat: formatKsh(vat),
+    deliveryFee: rawFee === null ? "Out of range" : formatKsh(safeFee),
+    total: formatKsh(total),
+  };
 }
 
-function isValidPhone(phone) {
-  const digits = String(phone).replace(/\D/g, "");
-  return (
-    (digits.length === 10 &&
-      (digits.startsWith("07") || digits.startsWith("01"))) ||
-    (digits.length === 12 && digits.startsWith("254"))
-  );
+function renderOrderSummary(summary) {
+  const container = document.getElementById("order-summary");
+  if (!container) return;
+
+  container.innerHTML = `
+    <h2>Order Summary</h2>
+    <p><strong>Subtotal:</strong> ${summary.subtotal}</p>
+    <p><strong>Discount:</strong> ${summary.discount}</p>
+    <p><strong>VAT (16%):</strong> ${summary.vat}</p>
+    <p><strong>Delivery Fee:</strong> ${summary.deliveryFee}</p>
+    <p><strong>Total:</strong> ${summary.total}</p>
+  `;
+}
+
+// Validation & Formatting Helpers
+function checkName(typed) {
+  if (typed === null || typed.trim() === "") {
+    return "Please enter your name.";
+  }
+  if (typed.trim().length < 2) {
+    return "Name must be at least 2 letters.";
+  }
+  return "";
+}
+
+function checkPhone(typed) {
+  if (typed === null || typed.trim() === "") {
+    return "Please enter your phone number.";
+  }
+  const cleaned = typed.replace(/\s+/g, "");
+  if (cleaned.length < 9 || cleaned.length > 13) {
+    return "Phone number length is invalid.";
+  }
+  if (
+    !cleaned.startsWith("0") &&
+    !cleaned.startsWith("+254") &&
+    !cleaned.startsWith("254")
+  ) {
+    return "Phone number must start with 0, 254, or +254.";
+  }
+  return "";
 }
 
 function formatPhone(phone) {
-  if (!isValidPhone(phone)) {
+  if (checkPhone(phone) !== "") {
     return null;
   }
-  const digits = String(phone).replace(/\D/g, "");
-  if (digits.startsWith("254")) {
-    return digits;
+  const cleaned = phone.replace(/\s+/g, "");
+  if (cleaned.startsWith("+254")) {
+    return cleaned.slice(1);
   }
-  return `254${digits.slice(1)}`;
+  if (cleaned.startsWith("254")) {
+    return cleaned;
+  }
+  return `254${cleaned.slice(1)}`;
 }
 
-function formatKsh(amount) {
-  if (amount === null || amount === undefined || Number.isNaN(Number(amount))) {
-    return "N/A";
-  }
-  const options = {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  };
-  return `KSh ${Number(amount).toLocaleString("en-KE", options)}`;
+function greetCustomer(name = "Customer") {
+  return `Karibu, ${name}!`;
 }
 
 function printReceipt(customer, phone, subtotal, discount, vat, fee) {
@@ -145,21 +123,37 @@ function printReceipt(customer, phone, subtotal, discount, vat, fee) {
   const total = subtotal - discount + vat + safeFee;
 
   console.log(`Customer: ${customer}`);
-  console.log(`Phone:    ${formattedPhone}`);
+  console.log(`Phone: ${formattedPhone}`);
   console.log(`Subtotal: ${formatKsh(subtotal)}`);
-  console.log(`Discount: -${formatKsh(discount)}`);
+  console.log(`Discount: ${formatKsh(discount)}`);
   console.log(`VAT (16%): ${formatKsh(vat)}`);
   console.log(
     `Delivery: ${fee === null ? "Out of range" : formatKsh(safeFee)}`,
   );
-  console.log(`Total:    ${formatKsh(total)}`);
+  console.log(`Total: ${formatKsh(total)}`);
 }
 
-// Main program
-const subtotal = 3 * 120 + 2 * 80; // 520
-const discount = calculateDiscount(subtotal, true); // 0 (subtotal < 1000)
+// Main Program
+const subtotal = calculateSubtotal(120, 3);
+const discount = calculateDiscount(subtotal, true);
 const taxableAmount = subtotal - discount;
 const vat = calculateVat(taxableAmount);
-const fee = calculateDeliveryFee(4.5); // 100
+const fee = calculateDeliveryFee(4.5);
 
 printReceipt("Wanjiru", "0712 345 678", subtotal, discount, vat, fee);
+renderOrderSummary(buildOrderSummary(120, 3, 4, true));
+
+setTimeout(() => {
+  console.log("Your order is on its way");
+}, 2000);
+
+// Quick Tests
+console.log(calculateVat(500) === 80);
+console.log(calculateDeliveryFee(5) === 100);
+console.log(calculateDeliveryFee(0) === null);
+console.log(formatKsh(1234.567) === "KSh 1,234.57");
+console.log(checkName("  ") !== "");
+console.log(checkName("Amina") === "");
+console.log(checkPhone("") !== "");
+console.log(checkPhone("0712 345 678") === "");
+console.log(greetCustomer() === "Karibu, Customer!");
