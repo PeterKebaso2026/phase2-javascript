@@ -131,3 +131,69 @@ if (!customerName) {
     }
   }
 }
+function printHeader() {
+  console.log("MAMA MBOGA FRESH");
+  console.log("Kangemi Market, Stall 14");
+  console.log("-".repeat(24));
+}
+
+function printFooter() {
+  console.log("-".repeat(24));
+  console.log("Asante! Thank you for shopping with us.");
+}
+
+printHeader();
+console.log("Customer: Wanjiru");
+printFooter();
+function printLine(item, amount) {
+  console.log(`${String(item).padEnd(16)}${String(amount).padStart(8)}`);
+}
+
+function printTotal(label, amount) {
+  const formattedAmount = Number(amount).toFixed(2);
+  console.log(`${String(label).padEnd(16)}${formattedAmount.padStart(8)}`);
+}
+
+// Practise 1: Three receipt lines
+printLine("Sukuma Wiki 2kg", 100);
+printLine("Tomatoes 3kg", 360);
+printLine("Onions 2kg", 160);
+
+// Practise 2: Total formatted to two decimal places
+printTotal("Subtotal", 620);
+function calculateLineTotal(kilos, pricePerKilo) {
+  return kilos * pricePerKilo;
+}
+
+function formatKsh(amount) {
+  return `KSh ${Number(amount).toFixed(2)}`;
+}
+
+function calculateDeliveryFee(distanceKm) {
+  if (distanceKm <= 0) {
+    return null;
+  }
+  if (distanceKm <= 2) {
+    return 0;
+  }
+  if (distanceKm <= 5) {
+    return 100;
+  }
+  if (distanceKm <= 10) {
+    return 200;
+  }
+  return null;
+}
+
+const line1 = calculateLineTotal(2, 50);
+const line2 = calculateLineTotal(3, 120);
+const line3 = calculateLineTotal(2, 80);
+const subtotal = line1 + line2 + line3;
+const deliveryFee = calculateDeliveryFee(4.5);
+
+printLine("Sukuma Wiki 2kg", line1);
+printLine("Tomatoes 3kg", line2);
+printLine("Onions 2kg", line3);
+printTotal("Subtotal", subtotal);
+console.log("Formatted subtotal:", formatKsh(subtotal));
+console.log("Delivery fee (4.5 km):", formatKsh(deliveryFee));
