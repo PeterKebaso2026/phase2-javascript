@@ -157,3 +157,114 @@ console.log(checkName("Amina") === "");
 console.log(checkPhone("") !== "");
 console.log(checkPhone("0712 345 678") === "");
 console.log(greetCustomer() === "Karibu, Customer!");
+// DOM references (Mama Mboga Fresh)
+const headingEl = document.querySelector("#shop-name");
+const statusEl = document.querySelector("#status");
+const priceEl = document.querySelector(".price");
+const productImageEl = document.querySelector("#product-image");
+const basketEl = document.querySelector("#basket");
+const totalEl = document.querySelector("#total");
+
+// 1. Log selected elements (hover them in DevTools Console to highlight on page)
+// 1. Change shop name to include today's special
+if (headingEl) {
+  headingEl.textContent = "Mama Mboga Fresh: Avocado Day";
+}
+console.log("Heading:", headingEl);
+console.log("Status:", statusEl);
+console.log("Price:", priceEl);
+console.log("Product image:", productImageEl);
+
+// 2. Non-existent selector returns null
+const missingBasketListEl = document.querySelector("#basket-list");
+console.log("Missing #basket-list:", missingBasketListEl);
+
+// Uncomment to reproduce: TypeError: Cannot set properties of null (setting 'textContent')
+// missingBasketListEl.textContent = 'Test item';
+// 2. Read price, calculate 16% VAT, and show in status
+if (priceEl && statusEl) {
+  const basePrice = Number(priceEl.textContent);
+  const vatAmount =
+    typeof calculateVat === "function"
+      ? calculateVat(basePrice)
+      : basePrice * 0.16;
+  const priceWithVat = basePrice + vatAmount;
+  statusEl.textContent = `Tomatoes with 16% VAT: KSh ${priceWithVat.toFixed(2)}`;
+}
+
+// 3. Swap product to onions
+const productNameEl = document.querySelector(".product-name");
+if (productNameEl) {
+  productNameEl.textContent = "Onions";
+}
+if (priceEl) {
+  priceEl.textContent = "100";
+}
+if (productImageEl) {
+  productImageEl.src = "images/onions.avif";
+  productImageEl.alt = "Fresh red onions";
+}
+// Chapter 4: Open or closed status via classList
+const OPENING_HOUR = 7;
+const CLOSING_HOUR = 22;
+
+function isOpen(hour) {
+  return hour >= OPENING_HOUR && hour < CLOSING_HOUR;
+}
+
+if (statusEl) {
+  const hour = new Date().getHours(); // Temporarily test closed path with: const hour = 21;
+
+  statusEl.classList.remove("open", "closed");
+
+  if (isOpen(hour)) {
+    statusEl.textContent = "Open now";
+    statusEl.classList.add("open");
+  } else {
+    statusEl.textContent = "Closed. We open at 7am.";
+    statusEl.classList.add("closed");
+  }
+}
+// Chapter 5: Create, fill, and attach basket line items
+function formatCurrency(amount) {
+  return typeof formatKsh === "function"
+    ? formatKsh(amount)
+    : `KSh ${amount.toFixed(2)}`;
+}
+
+function addBasketLine(name, kilos, pricePerKg) {
+  const lineTotal = kilos * pricePerKg;
+  const li = document.createElement("li");
+  li.classList.add("basket-item");
+  li.textContent = `${name}, ${kilos} kg: ${formatCurrency(lineTotal)}`;
+
+  if (basketEl) {
+    basketEl.append(li);
+  }
+  return lineTotal;
+}
+
+let basketTotal = 0;
+basketTotal += addBasketLine("Tomatoes", 3, 120);
+basketTotal += addBasketLine("Onions", 2, 80);
+basketTotal += addBasketLine("Sukuma", 1, 20);
+
+if (totalEl) {
+  totalEl.textContent = formatCurrency(basketTotal);
+}
+// Chapter 5 Practise 2: Temporary message under heading
+function showMessage(text) {
+  if (!headingEl) return;
+
+  const msgEl = document.createElement("p");
+  msgEl.classList.add("status-message");
+  msgEl.textContent = text;
+
+  headingEl.after(msgEl);
+
+  setTimeout(() => {
+    msgEl.remove();
+  }, 3000);
+}
+
+showMessage("Fresh stock just arrived from the market!");
