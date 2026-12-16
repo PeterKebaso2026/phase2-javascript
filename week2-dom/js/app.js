@@ -160,9 +160,9 @@ console.log(greetCustomer() === "Karibu, Customer!");
 // DOM references (Mama Mboga Fresh)
 const headingEl = document.querySelector("#shop-name");
 const statusEl = document.querySelector("#status");
-const priceEl = document.querySelector(".price");
 const productImageEl = document.querySelector("#product-image");
 const basketEl = document.querySelector("#basket");
+const priceEl = document.querySelector(".price");
 const totalEl = document.querySelector("#total");
 
 // 1. Log selected elements (hover them in DevTools Console to highlight on page)
@@ -243,7 +243,6 @@ function addBasketLine(name, kilos, pricePerKg) {
   }
   return lineTotal;
 }
-
 let basketTotal = 0;
 basketTotal += addBasketLine("Tomatoes", 3, 120);
 basketTotal += addBasketLine("Onions", 2, 80);
@@ -268,3 +267,183 @@ function showMessage(text) {
 }
 
 showMessage("Fresh stock just arrived from the market!");
+const addBtn = document.querySelector("#add-btn");
+
+const itemName = productNameEl ? productNameEl.textContent : "Tomatoes";
+const pricePerKg = priceEl ? Number(priceEl.textContent) : 120;
+function handleAddClick() {
+  const lineTotal = 1 * pricePerKg;
+
+  if (basketEl) {
+    const li = document.createElement("li");
+    li.textContent = `${itemName} - 1 kg - KSh ${lineTotal.toFixed(2)}`;
+    basketEl.append(li);
+  }
+
+  basketTotal += lineTotal;
+  if (totalEl) {
+    totalEl.textContent = `KSh ${basketTotal.toFixed(2)}`;
+  }
+
+  if (statusEl) {
+    statusEl.textContent = `Added 1 kg of ${itemName} to basket.`;
+    statusEl.classList.remove("closed");
+    statusEl.classList.add("updated");
+  }
+}
+
+if (addBtn) {
+  addBtn.addEventListener("click", handleAddClick);
+}
+if (addBtn) {
+  addBtn.addEventListener("click", (event) => {
+    console.log("event.type:", event.type);
+    console.log("event.target:", event.target);
+    console.log("event.currentTarget:", event.currentTarget);
+  });
+}
+const kilosInput = document.querySelector("#kilos");
+const costEl = document.querySelector("#cost");
+const productSelect = document.querySelector("#product-select");
+let activePricePerKg = 120;
+
+function updateLiveCost() {
+  if (!kilosInput || !costEl) return;
+  const rawValue = kilosInput.value.trim();
+  if (rawValue === "") {
+    costEl.textContent = "Enter kilos";
+    return;
+  }
+  const kilos = Number(rawValue);
+  if (Number.isNaN(kilos) || kilos < 0) {
+    costEl.textContent = "Enter a valid amount";
+    return;
+  }
+  const totalCost = kilos * activePricePerKg;
+  costEl.textContent =
+    typeof formatCurrency === "function"
+      ? formatCurrency(totalCost)
+      : `KSh ${totalCost.toFixed(2)}`;
+}
+
+if (kilosInput) {
+  kilosInput.addEventListener("input", updateLiveCost);
+  kilosInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      console.log("Add", kilosInput.value, "kg");
+    }
+  });
+}
+
+if (productSelect) {
+  productSelect.addEventListener("change", () => {
+    activePricePerKg = Number(productSelect.value);
+    console.log("Price per kg is now", activePricePerKg);
+    updateLiveCost();
+  });
+}
+document.addEventListener("keydown", (event) => {
+  console.log("Key pressed:", event.key);
+
+  if (event.key === "Escape") {
+    console.log("Escape pressed");
+  }
+});
+const clearBtn = document.querySelector("#clear-btn");
+const deliveryMsgEl = document.querySelector("#delivery-msg");
+const FREE_DELIVERY_THRESHOLD = 1000;
+
+let cardQuantity = 0;
+let cardBasketTotal = 0;
+
+function formatKshAmount(amount) {
+  return typeof formatCurrency === "function"
+    ? formatCurrency(amount)
+    : `KSh ${amount.toFixed(2)}`;
+}
+
+function getSelectedProduceLabel() {
+  if (!productSelect || !productSelect.selectedOptions.length) {
+    return "Produce";
+  }
+  const fullText = productSelect.selectedOptions[0].textContent || "Produce";
+  return fullText.split(" (")[0].trim();
+}
+const qtyEl = document.querySelector("#qty");
+function renderCard() {
+  if (qtyEl) qtyEl.textContent = String(cardQuantity);
+  if (costEl)
+    costEl.textContent = formatKshAmount(cardQuantity * activePricePerKg);
+  if (minusBtn) minusBtn.disabled = cardQuantity === 0;
+  if (addBtn) addBtn.disabled = cardQuantity === 0;
+  if (totalEl) totalEl.textContent = formatKshAmount(cardBasketTotal);
+
+  if (deliveryMsgEl) {
+    const remaining = FREE_DELIVERY_THRESHOLD - cardBasketTotal;
+    deliveryMsgEl.textContent =
+      remaining <= 0
+        ? "You qualify for free delivery!"
+        : `Add ${formatKshAmount(remaining)} more for free delivery`;
+  }
+}
+
+function handleCardAdd() {
+  if (cardQuantity <= 0) return;
+
+  const lineTotal = cardQuantity * activePricePerKg;
+  if (basketEl) {
+    const li = document.createElement("li");
+    li.textContent = `${getSelectedProduceLabel()}, ${cardQuantity} kg: ${formatKshAmount(lineTotal)}`;
+    basketEl.append(li);
+  }
+
+  cardBasketTotal += lineTotal;
+  cardQuantity = 0;
+  renderCard();
+}
+const plusBtn = document.querySelector("#plus-btn");
+if (plusBtn) {
+  plusBtn.addEventListener("click", () => {
+    cardQuantity += 1;
+    renderCard();
+  });
+}
+const minusBtn = document.querySelector("#minus-btn");
+if (minusBtn) {
+  minusBtn.addEventListener("click", () => {
+    if (cardQuantity > 0) {
+      cardQuantity -= 1;
+    }
+
+    renderCard();
+  });
+}
+if (addBtn) {
+  addBtn.addEventListener("click", handleCardAdd);
+}
+
+if (clearBtn) {
+  clearBtn.addEventListener("click", () => {
+    cardBasketTotal = 0;
+    if (basketEl) {
+      basketEl.innerHTML = "";
+    }
+    renderCard();
+  });
+}
+
+if (productSelect) {
+  productSelect.addEventListener("change", () => {
+    activePricePerKg = Number(productSelect.value);
+    renderCard();
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    cardQuantity = 0;
+    renderCard();
+  }
+});
+
+renderCard();
