@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pesa Haraka — Send, Withdraw &amp; Pay</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <main class="container">
+      <header class="app-header">
+        <h1>Pesa Haraka</h1>
+        <p>Fast mobile money fee calculator &amp; transfer confirmation</p>
+      </header>
+
+      <!-- Transaction Form -->
+      <section id="form-section" aria-labelledby="form-heading">
+        <h2 id="form-heading">New Transaction</h2>
+
+        <form id="pesa-form" novalidate>
+          <div class="field-group">
+            <label for="full-name">Full name</label>
+            <input
+              type="text"
+              id="full-name"
+              name="fullName"
+              autocomplete="name"
+              placeholder="e.g. Amina Wanjiku"
+            />
+            <p class="error-message" id="full-name-error" role="alert"></p>
+          </div>
+
+          <div class="field-group">
+            <label for="phone">Phone number</label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              autocomplete="tel"
+              placeholder="e.g. 0712345678 or 254712345678"
+            />
+            <p class="error-message" id="phone-error" role="alert"></p>
+          </div>
+
+          <div class="field-group">
+            <label for="tx-type">Transaction type</label>
+            <select id="tx-type" name="txType">
+              <option value="send">Send money</option>
+              <option value="withdraw">Withdraw cash</option>
+              <option value="pay">Pay a business</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="amount">Amount (KSh)</label>
+            <input
+              type="number"
+              id="amount"
+              name="amount"
+              inputmode="numeric"
+              min="1"
+              max="150000"
+              step="1"
+              placeholder="Enter amount (1 – 150,000)"
+              aria-describedby="fee-preview"
+            />
+            <p class="fee-preview" id="fee-preview" aria-live="polite">
+              Enter an amount to see the fee
+            </p>
+            <p class="error-message" id="amount-error" role="alert"></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="confirm-btn">
+            Confirm
+          </button>
+        </form>
+      </section>
+
+      <!-- Transaction Receipt -->
+      <section
+        id="receipt-section"
+        class="receipt"
+        aria-labelledby="receipt-heading"
+        aria-live="polite"
+        hidden
+      >
+        <div class="receipt-header">
+          <p class="receipt-badge">Confirmed</p>
+          <h2 id="receipt-heading">Pesa Haraka Receipt</h2>
+        </div>
+
+        <dl id="receipt-details" class="receipt-list"></dl>
+
+        <button type="button" class="btn btn-secondary" id="new-tx-btn">
+          New transaction
+        </button>
+      </section>
+    </main>
+  </body>
+</html>
