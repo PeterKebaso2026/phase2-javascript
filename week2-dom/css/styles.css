@@ -33,3 +33,12 @@ body {
 .hidden {
   display: none;
 }
+.error {
+  color: #b91c1c;
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+input[aria-invalid="true"] {
+  border-color: #b91c1c;
+}

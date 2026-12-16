@@ -447,3 +447,138 @@ document.addEventListener("keydown", (event) => {
 });
 
 renderCard();
+const form = document.querySelector("#order-form");
+const nameInput = document.querySelector("#name");
+const phoneInput = document.querySelector("#phone");
+const distanceInput = document.querySelector("#distance");
+const regularBox = document.querySelector("#regular");
+
+function readOrderForm() {
+  return {
+    name: nameInput.value.trim(),
+    phone: phoneInput.value.trim(),
+    delivery: form.querySelector('[name="delivery"]:checked').value,
+    distance: Number(distanceInput.value),
+    isRegular: regularBox.checked,
+  };
+}
+function checkName(name) {
+  if (name === "") return "Please enter your name.";
+  if (name.length < 2) return "Name must be at least 2 letters.";
+  return "";
+}
+
+function checkPhone(phone) {
+  const clean = phone.replaceAll(" ", "");
+  if (clean === "") return "Please enter your phone number.";
+  if (clean.length !== 10) return "Phone number must have 10 digits.";
+  if (!clean.startsWith("07") && !clean.startsWith("01")) {
+    return "Phone number must start with 07 or 01.";
+  }
+  return "";
+}
+
+function showFieldError(input, message) {
+  const errorEl = document.querySelector(`#${input.id}-error`);
+  errorEl.textContent = message;
+  if (message) {
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", errorEl.id);
+  } else {
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+}
+
+nameInput.addEventListener("input", () => {
+  if (nameInput.hasAttribute("aria-invalid")) {
+    showFieldError(nameInput, checkName(nameInput.value.trim()));
+  }
+});
+
+phoneInput.addEventListener("input", () => {
+  if (phoneInput.hasAttribute("aria-invalid")) {
+    showFieldError(phoneInput, checkPhone(phoneInput.value.trim()));
+  }
+});
+
+  const nameError = checkName(order.name);
+  const phoneError = checkPhone(order.phone);
+  showFieldError(nameInput, nameError);
+  showFieldError(phoneInput, phoneError);
+
+  if (nameError) {
+    nameInput.focus();
+    return;
+  }
+  if (phoneError) {
+    phoneInput.focus();
+    return;
+  }
+
+  console.log("Valid order", order);
+});
+
+const confirmationEl = document.querySelector("#confirmation");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  confirmationEl.hidden = true;
+  showFieldError(distanceInput, "");
+  const order = readOrderForm();
+  const nameError = checkName(order.name);
+  const phoneError = checkPhone(order.phone);
+  showFieldError(nameInput, nameError);
+  showFieldError(phoneInput, phoneError);
+  if (nameError) {
+    nameInput.focus();
+    return;
+  }
+  if (phoneError) {
+    phoneInput.focus();
+    return;
+  }
+
+  if (basketTotal === 0) {
+    alert("Your basket is empty. Add some vegetables first.");
+    return;
+  }
+
+  const isPickup = order.delivery === "pickup";
+  if (!isPickup && order.distance <= 0) {
+    showFieldError(distanceInput, "Enter the distance in km.");
+    distanceInput.focus();
+    return;
+  }
+  const fee = isPickup ? 0 : calculateDeliveryFee(order.distance);
+  if (fee === null) {
+    showFieldError(distanceInput, "We only deliver within 10 km.");
+    distanceInput.focus();
+    return;
+  }
+  const discount = calculateDiscount(basketTotal, order.isRegular);
+  const total = basketTotal - discount + fee;
+
+  const when = isPickup ? "ready" : "on the way";
+  confirmationEl.textContent =
+    `Asante ${order.name}! Your order of ${formatKsh(total)} ` +
+    `is confirmed. We will call ${order.phone} when it is ${when}.`;
+  confirmationEl.hidden = false;
+  form.reset();
+});
+const deliveryRadios = form.querySelectorAll('[name="delivery"]');
+
+function syncDistanceField() {
+  const isPickup = form.querySelector('[name="delivery"]:checked')?.value === "pickup";
+  distanceInput.disabled = isPickup;
+  if (isPickup) {
+    distanceInput.value = "0";
+    showFieldError(distanceInput, "");
+  }
+}
+
+deliveryRadios.forEach((radio) => {
+  radio.addEventListener("change", syncDistanceField);
+});
+
+syncDistanceField();
