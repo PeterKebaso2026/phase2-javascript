@@ -36,10 +36,27 @@
         </form>
 
         <ul id="stock-list"></ul>
-        <p id="stock-count"></p>
+      </section>
+
+      <!-- Day 3, Chapter 5: Live product search -->
+      <section id="product-search">
+        <h2>Search Products</h2>
+
+        <label for="search">Search products</label>
+        <input type="search" id="search" placeholder="e.g. sukuma" />
+
+        <label>
+          <input type="checkbox" id="under-100" /> Only under KSh 100
+        </label>
+
+        <button type="button" id="find-btn">Find</button>
+        <p id="find-result"></p>
+
+        <ul id="results"></ul>
+        <p id="results-count"></p>
+        <p id="under-50-status"></p>
       </section>
     </main>
-
-    <script src="js/app.js" defer></script>
+    <script src="js/app.js"></script>
   </body>
 </html>

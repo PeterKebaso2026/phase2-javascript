@@ -337,14 +337,16 @@ renderOrderCapacitySummary(outputList);
   }
 
   function renderStock() {
-    stockList.textContent = ""; // clear, then rebuild
+    stockList.textContent = "";
     for (let i = 0; i < stock.length; i++) {
       const li = document.createElement("li");
       li.textContent = `${i + 1}. ${stock[i]}`;
       stockList.append(li);
     }
     const word = stock.length === 1 ? "product" : "products";
-    stockCount.textContent = `${stock.length} ${word} in stock`;
+    if (stockCount) {
+      stockCount.textContent = `${stock.length} ${word} in stock`;
+    }
   }
 
   addForm.addEventListener("submit", (event) => {
@@ -355,6 +357,10 @@ renderOrderCapacitySummary(outputList);
     }
     stock.push(name);
     newProductInput.value = "";
+
+    if (stockCount) {
+      stockCount.textContent = `${stock.length} items in stock`;
+    }
     renderStock();
   });
 
@@ -380,4 +386,171 @@ renderOrderCapacitySummary(outputList);
   });
 
   renderStock();
+}
+const products = ["Tomatoes", "Onions", "Sukuma", "Avocados"];
+
+products.forEach((product) => {
+  console.log(product);
+});
+
+for (const product of products) {
+  console.log(product);
+}
+products.forEach((product, index) => {
+  console.log(`${index + 1}. ${product}`);
+});
+// 1. Tomatoes
+// 2. Onions ...
+function shout(product) {
+  console.log(product.toUpperCase());
+}
+
+products.forEach(shout); // pass the function itself
+
+// Wrong: calls shout once, passes its result
+// products.forEach(shout());
+const prices = [120, 80, 20, 30];
+let total = 0;
+
+prices.forEach((price) => {
+  total += price;
+});
+
+console.log(total); // 250
+
+const withVat = prices.map((price) => price * 1.16);
+
+console.log(withVat); // [139.2, 92.8, 23.2, 34.8]
+console.log(prices); // [120, 80, 20, 30]  (unchanged)
+const a = prices.map((price) => price * 2); // [240, 160, 40, 60]
+const b = prices.map((price) => {
+  price * 2;
+}); // [undefined x 4]
+const c = prices.map((price) => {
+  return price * 2;
+}); // [240, 160, 40, 60]
+const labels = prices.map(formatKsh);
+console.log(labels);
+// ['KSh 120.00', 'KSh 80.00', 'KSh 20.00', 'KSh 30.00']
+
+const shortNames = products.map((name) => name.slice(0, 3).toUpperCase());
+console.log(shortNames); // ['TOM', 'ONI', 'SUK', 'AVO']
+const lines = products.map((name, i) => `${name}: ${formatKsh(prices[i])}`);
+console.log(lines.join("\n"));
+// Tomatoes: KSh 120.00
+// Onions: KSh 80.00 ...
+{
+  const prices = [120, 80, 20, 30, 250];
+
+  const cheap = prices.filter((price) => price < 100);
+  console.log(cheap); // [80, 20, 30]
+  console.log(prices); // [120, 80, 20, 30, 250] (unchanged)
+}
+{
+  const products = ["Tomatoes", "Onions", "Sukuma", "Spinach", "Avocados"];
+
+  const startsWithS = products.filter((name) => name.startsWith("S"));
+  console.log(startsWithS); // ['Sukuma', 'Spinach']
+
+  const longNames = products.filter((name) => name.length > 6);
+  console.log(longNames); // ['Tomatoes', 'Spinach', 'Avocados']
+}
+{
+  const products = ["Tomatoes", "Onions", "Sukuma", "Spinach", "Avocados"];
+
+  function search(list, term) {
+    const wanted = term.trim().toLowerCase();
+    return list.filter((name) => name.toLowerCase().includes(wanted));
+  }
+
+  console.log(search(products, "ON")); // ['Onions']
+  console.log(search(products, "a")); // ['Tomatoes', 'Sukuma', 'Spinach', 'Avocados']
+  console.log(search(products, "kale")); // []
+}
+{
+  const sales = [450, 1200, 80, 3000, 950];
+  const midSized = sales.filter((amount) => amount >= 100 && amount <= 1000);
+  console.log(midSized); // [450, 950]
+}
+{
+  const names = ["Tomatoes", "Onions", "Sukuma", "Avocados"];
+  const costs = [120, 80, 20, 30];
+
+  const cheapNames = names.filter((name, i) => costs[i] < 100);
+  console.log(cheapNames); // ['Onions', 'Sukuma', 'Avocados']
+}
+{
+  const sales = [450, 1200, 80, 3000, 950];
+
+  const firstBig = sales.find((amount) => amount > 1000);
+  console.log(firstBig); // 1200
+
+  const huge = sales.find((amount) => amount > 10000);
+  console.log(huge); // undefined
+
+  if (huge === undefined) {
+    console.log("No sale over KSh 10,000 today");
+  }
+}
+
+{
+  const products = ["Tomatoes", "Onions", "Sukuma"];
+  const i = products.findIndex((name) => name.toLowerCase() === "onions");
+  console.log(i); // 1
+
+  if (i !== -1) {
+    products.splice(i, 1);
+  }
+  console.log(products); // ['Tomatoes', 'Sukuma']
+}
+
+{
+  const stockKg = [12, 0, 5, 30];
+
+  const anySoldOut = stockKg.some((kg) => kg === 0);
+  const allInStock = stockKg.every((kg) => kg > 0);
+  const allPositive = stockKg.every((kg) => kg >= 0);
+
+  console.log({ anySoldOut, allInStock, allPositive });
+  // { anySoldOut: true, allInStock: false, allPositive: true }
+
+  const fields = ["Amina", "0712345678", ""];
+  if (fields.some((value) => value.trim() === "")) {
+    console.log("Please fill in every field");
+  }
+}
+{
+  const names = ["Tomatoes", "Onions", "Sukuma", "Spinach", "Avocados"];
+  const costs = [120, 80, 20, 40, 30];
+
+  const searchInput = document.querySelector("#search");
+  const under100 = document.querySelector("#under-100");
+  const results = document.querySelector("#results");
+  const resultsCount = document.querySelector("#results-count");
+
+  function matchingIndexes() {
+    const term = searchInput.value.trim().toLowerCase();
+    return names
+      .map((name, i) => i) // [0, 1, 2, 3, 4]
+      .filter((i) => names[i].toLowerCase().includes(term))
+      .filter((i) => !under100.checked || costs[i] < 100);
+  }
+
+  function renderResults() {
+    const found = matchingIndexes();
+    results.textContent = "";
+    found.forEach((i) => {
+      const li = document.createElement("li");
+      li.textContent = `${names[i]}: ${formatKsh(costs[i])}`;
+      results.append(li);
+    });
+    resultsCount.textContent =
+      found.length === 0
+        ? "No products match"
+        : `${found.length} of ${names.length} products`;
+  }
+
+  searchInput.addEventListener("input", renderResults);
+  under100.addEventListener("change", renderResults);
+  renderResults();
 }
