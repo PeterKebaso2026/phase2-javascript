@@ -202,3 +202,32 @@ renderOrderCapacitySummary(outputList);
 
   console.log(`Count of "a" (case-insensitive) in "${text}": ${countA}`); // 4
 }
+// Chapter 2 Experiment: Basket & queue operations (push, pop, indexOf, splice)
+{
+  const basket = [];
+
+  // push() adds to the end and returns the new length
+  const lenAfterPush = basket.push("Tomatoes", "Onions", "Sukuma", "Avocados");
+  console.log("After push:", basket, "Length:", lenAfterPush);
+
+  // pop() removes and returns the last item
+  const poppedItem = basket.pop();
+  console.log("Popped item:", poppedItem, "Basket now:", basket);
+
+  // Safe remove by value using indexOf() + splice()
+  const itemToRemove = "Onions";
+  const removeIndex = basket.indexOf(itemToRemove);
+  if (removeIndex !== -1) {
+    const removed = basket.splice(removeIndex, 1); // returns an array of removed item(s)
+    console.log("Removed:", removed, "Basket after splice:", basket);
+  }
+
+  // Safe check when an item is NOT in the array (-1 trap)
+  const missingIndex = basket.indexOf("Mangoes");
+  console.log("Mangoes index:", missingIndex);
+  if (missingIndex !== -1) {
+    basket.splice(missingIndex, 1);
+  } else {
+    console.log("Mangoes not in basket; skipped splice(-1, 1).");
+  }
+}
