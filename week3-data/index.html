@@ -13,6 +13,31 @@
       <table id="price-table"></table>
 
       <ul id="output"></ul>
+
+      <!-- Chapter 5: Stock list widget -->
+      <section id="stock-manager">
+        <h2>Stock List</h2>
+
+        <form id="add-form">
+          <label for="new-product">New product</label>
+          <input type="text" id="new-product" placeholder="e.g. Mangoes" />
+          <button type="submit">Add</button>
+          <button type="button" id="remove-last">Remove last</button>
+        </form>
+
+        <form id="bulk-add-form">
+          <label for="bulk-products">Bulk add (comma-separated)</label>
+          <input
+            type="text"
+            id="bulk-products"
+            placeholder="mangoes, pawpaw, bananas"
+          />
+          <button type="submit">Add list</button>
+        </form>
+
+        <ul id="stock-list"></ul>
+        <p id="stock-count"></p>
+      </section>
     </main>
 
     <script src="js/app.js" defer></script>

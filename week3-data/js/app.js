@@ -231,3 +231,153 @@ renderOrderCapacitySummary(outputList);
     console.log("Mangoes not in basket; skipped splice(-1, 1).");
   }
 }
+// Chapter 3 Worked Example: Daily sales summary & parallel stock check
+{
+  const sales = [450, 1200, 300, 980, 75];
+
+  // 1. Total sales (for...of)
+  let totalSales = 0;
+  for (const sale of sales) {
+    totalSales += sale;
+  }
+
+  // 2. Largest single sale
+  let largestSale = sales[0];
+  for (const sale of sales) {
+    if (sale > largestSale) {
+      largestSale = sale;
+    }
+  }
+
+  // 3. Count high-value sales (>= KSh 1,000)
+  let bigSalesCount = 0;
+  for (const sale of sales) {
+    if (sale >= 1000) {
+      bigSalesCount++;
+    }
+  }
+
+  // 4. Build a new list without mutating `sales`
+  const salesWithVat = [];
+  for (const sale of sales) {
+    salesWithVat.push(Math.round(sale * 1.16));
+  }
+
+  console.log("Total:", formatKsh(totalSales));
+  console.log("Largest:", formatKsh(largestSale));
+  console.log("Sales >= KSh 1,000:", bigSalesCount);
+  console.log("With 16% VAT:", salesWithVat);
+
+  // 5. Parallel arrays with index-based `for` loop
+  const products = ["Tomatoes", "Onions", "Sukuma"];
+  const prices = [120, 80, 20];
+
+  for (let i = 0; i < products.length; i++) {
+    console.log(`${i + 1}. ${products[i]} — ${formatKsh(prices[i])}/kg`);
+  }
+}
+// Chapter 4 Worked Example: split, join, copying & combining stock lists
+{
+  // 1. Clean a messy comma-separated string using split() + trim() + join()
+  const typedStock = "  tomatoes, onions ,, sukuma ,  avocados  ";
+  const cleanStock = [];
+
+  for (const part of typedStock.split(",")) {
+    const item = part.trim();
+    if (item !== "") {
+      cleanStock.push(item);
+    }
+  }
+
+  console.log("Clean array:", cleanStock); // ['tomatoes', 'onions', 'sukuma', 'avocados']
+  console.log("Display text:", cleanStock.join(", ")); // 'tomatoes, onions, sukuma, avocados'
+
+  // 2. Reference alias vs. safe copy with slice()
+  const alias = cleanStock;
+  const copy = cleanStock.slice();
+
+  copy.push("mangoes"); // only modifies `copy`
+  console.log("Original length:", cleanStock.length); // 4
+  console.log("Alias length:", alias.length); // 4 (points to the same array as cleanStock)
+  console.log("Copy length:", copy.length); // 5
+
+  // 3. Combine arrays without mutating the originals using concat()
+  const morningDeliveries = ["Carrots", "Cabbage"];
+  const allProducts = cleanStock.concat(morningDeliveries);
+  console.log("Combined:", allProducts);
+
+  // 4. Verify with Array.isArray() & remember === checks identity, not contents
+  console.log("Is array?", Array.isArray(allProducts)); // true
+  console.log("Same reference? cleanStock === alias:", cleanStock === alias); // true
+  console.log(
+    "Same contents, different array? ['a'] === ['a']:",
+    ["a"] === ["a"],
+  ); // false
+}
+// Chapter 5: Stock list on the page (state-and-render + practice features)
+{
+  const stock = ["Tomatoes", "Onions", "Sukuma"]; // state
+
+  const addForm = document.querySelector("#add-form");
+  const newProductInput = document.querySelector("#new-product");
+  const removeLastBtn = document.querySelector("#remove-last");
+  const bulkAddForm = document.querySelector("#bulk-add-form");
+  const bulkProductsInput = document.querySelector("#bulk-products");
+  const stockList = document.querySelector("#stock-list");
+  const stockCount = document.querySelector("#stock-count");
+
+  function hasProductIgnoreCase(candidateName) {
+    const target = candidateName.toLowerCase();
+    for (const item of stock) {
+      if (item.toLowerCase() === target) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function renderStock() {
+    stockList.textContent = ""; // clear, then rebuild
+    for (let i = 0; i < stock.length; i++) {
+      const li = document.createElement("li");
+      li.textContent = `${i + 1}. ${stock[i]}`;
+      stockList.append(li);
+    }
+    const word = stock.length === 1 ? "product" : "products";
+    stockCount.textContent = `${stock.length} ${word} in stock`;
+  }
+
+  addForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = newProductInput.value.trim();
+    if (name === "" || hasProductIgnoreCase(name)) {
+      return;
+    }
+    stock.push(name);
+    newProductInput.value = "";
+    renderStock();
+  });
+
+  removeLastBtn.addEventListener("click", () => {
+    if (stock.length === 0) {
+      return;
+    }
+    stock.pop();
+    renderStock();
+  });
+
+  bulkAddForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const rawText = bulkProductsInput.value;
+    for (const part of rawText.split(",")) {
+      const name = part.trim();
+      if (name !== "" && !hasProductIgnoreCase(name)) {
+        stock.push(name);
+      }
+    }
+    bulkProductsInput.value = "";
+    renderStock();
+  });
+
+  renderStock();
+}
