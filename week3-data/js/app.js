@@ -597,3 +597,10 @@ function getSortedNumbers(values, direction = "asc") {
     ? copy.sort((a, b) => b - a)
     : copy.sort((a, b) => a - b);
 }
+function getTopSalesPipeline(sales, minAmount = 0, limit = 3) {
+  return sales
+    .filter((amount) => amount >= minAmount)
+    .slice()
+    .sort((a, b) => b - a)
+    .slice(0, limit);
+}
