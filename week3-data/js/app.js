@@ -279,7 +279,8 @@ renderOrderCapacitySummary(outputList);
 // Chapter 4 Worked Example: split, join, copying & combining stock lists
 {
   // 1. Clean a messy comma-separated string using split() + trim() + join()
-  const typedStock = "  tomatoes, onions ,, sukuma ,  avocados  ";
+  const typedStock =
+    "  tomatoes, onions ,, sukuma ,  avocados , carrots , potatoes , bananas , ";
   const cleanStock = [];
 
   for (const part of typedStock.split(",")) {
@@ -573,4 +574,20 @@ function summarizeSales(amounts) {
   const average = total / amounts.length;
 
   return { total, biggest, over1000Count, average };
+}
+function getSortedStockNames(stock) {
+  return stock
+    .slice()
+    .sort((a, b) =>
+      String(a).localeCompare(String(b), undefined, { sensitivity: "base" }),
+    );
+}
+function renderStockList(stock) {
+  const listEl = document.getElementById("stock-list");
+  if (!listEl) return;
+
+  const sorted = getSortedStockNames(stock);
+  listEl.innerHTML = sorted
+    .map((item, idx) => `<li>${idx + 1}. ${item}</li>`)
+    .join("");
 }
