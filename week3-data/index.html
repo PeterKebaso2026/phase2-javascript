@@ -41,6 +41,21 @@
       <!-- Day 3, Chapter 5: Live product search -->
       <section id="product-search">
         <h2>Search Products</h2>
+        <label for="sort-by">Sort by</label>
+        <select id="sort-by">
+          <option value="name">Name</option>
+          <option value="price">Price</option>
+        </select>
+
+        <p id="results-stock-value"></p>
+
+        <label for="delivery-area">Delivery area</label>
+        <input
+          type="text"
+          id="delivery-area"
+          placeholder="e.g. Kisii, Mwembe, Daraja"
+        />
+        <p id="delivery-fee"></p>
         <label for="search">Search products</label>
         <input type="search" id="search" placeholder="e.g. sukuma" />
         <label>

@@ -711,3 +711,138 @@ clearDayBtn?.addEventListener("click", () => {
 });
 
 renderReport();
+const catalogProducts = [
+  {
+    id: "sukuma",
+    name: "Sukuma Wiki",
+    price: 20,
+    unit: "bunch",
+    inStock: true,
+  },
+  { id: "tomatoes", name: "Tomatoes", price: 100, unit: "kg", inStock: true },
+  { id: "onions", name: "Red Onions", price: 120, unit: "kg", inStock: false },
+];
+const copy = Object.assign({}, catalogProducts[0]);
+copy.price = 99;
+console.log(catalogProducts[0].price, copy.price); // 20, 99
+const feeTable = { Kangemi: 0, Westlands: 100, Kawangware: 50, Kisii: 0 };
+const area = "Westlands";
+console.log(Object.hasOwn(feeTable, area) ? feeTable[area] : "No delivery");
+
+const totalCatalogPrice = catalogProducts.reduce(
+  (sum, item) => sum + item.price,
+  0,
+);
+console.log(totalCatalogPrice);
+const onions = catalogProducts.find((p) => p.id === "onions");
+const inStockLabels = catalogProducts
+  .filter((p) => p.inStock)
+  .map((p) => `${p.name}: KSh ${p.price}/${p.unit}`);
+const withoutOnions = catalogProducts.filter((p) => p.id !== "onions");
+
+console.log({ onions, inStockLabels, remainingCount: withoutOnions.length });
+// --- Chapter 5: Stall Search Practice ---
+{
+  const products = [
+    { id: 1, name: "Tomatoes", price: 120, stockKg: 12 },
+    { id: 2, name: "Onions", price: 80, stockKg: 0 },
+    { id: 3, name: "Sukuma", price: 20, stockKg: 30 },
+    { id: 4, name: "Spinach", price: 40, stockKg: 8 },
+    { id: 5, name: "Avocados", price: 30, stockKg: 5 },
+  ];
+
+  const searchInput = document.querySelector("#search");
+  const under100 = document.querySelector("#under-100");
+  const sortSelect = document.querySelector("#sort-by");
+  const results = document.querySelector("#results");
+  const resultsCount = document.querySelector("#results-count");
+  const stockValueEl = document.querySelector("#results-stock-value");
+
+  const areaInput = document.querySelector("#delivery-area");
+  const deliveryFeeEl = document.querySelector("#delivery-fee");
+
+  const deliveryFees = {
+    Kisii: 0,
+    Mwembe: 50,
+    Daraja: 100,
+  };
+
+  const comparators = {
+    name: (a, b) => a.name.localeCompare(b.name),
+    price: (a, b) => a.price - b.price,
+  };
+
+  const money = (value) =>
+    typeof formatKsh === "function" ? formatKsh(value) : `KSh ${value}`;
+
+  function matchingProducts() {
+    const term = (searchInput?.value ?? "").trim().toLowerCase();
+    const sortKey = Object.hasOwn(comparators, sortSelect?.value ?? "")
+      ? sortSelect.value
+      : "name";
+
+    return products
+      .filter((p) => p.name.toLowerCase().includes(term))
+      .filter((p) => !under100?.checked || p.price < 100)
+      .slice()
+      .sort(comparators[sortKey]);
+  }
+
+  function renderResults() {
+    if (!results || !resultsCount) return;
+
+    const found = matchingProducts();
+    results.textContent = "";
+
+    found.forEach((p) => {
+      const li = document.createElement("li");
+      const status = p.stockKg === 0 ? " (sold out)" : "";
+      li.textContent = `${p.name}: ${money(p.price)}${status}`;
+      results.append(li);
+    });
+
+    resultsCount.textContent =
+      found.length === 0
+        ? "No products match"
+        : `${found.length} of ${products.length} products`;
+
+    if (stockValueEl) {
+      const totalStockValue = found.reduce(
+        (sum, p) => sum + p.price * p.stockKg,
+        0,
+      );
+      stockValueEl.textContent = `Shown stock value: ${money(totalStockValue)}`;
+    }
+  }
+
+  function restock(id, kg) {
+    if (!Number.isFinite(kg) || kg <= 0) return;
+    const item = products.find((p) => p.id === id);
+    if (!item) return;
+    item.stockKg += kg;
+    renderResults();
+  }
+
+  function renderDeliveryFee() {
+    if (!areaInput || !deliveryFeeEl) return;
+    const area = areaInput.value.trim();
+    if (!area) {
+      deliveryFeeEl.textContent = "";
+      return;
+    }
+    deliveryFeeEl.textContent = Object.hasOwn(deliveryFees, area)
+      ? `Delivery fee (${area}): ${money(deliveryFees[area])}`
+      : `Sorry, we do not deliver to ${area}`;
+  }
+
+  searchInput?.addEventListener("input", renderResults);
+  under100?.addEventListener("change", renderResults);
+  sortSelect?.addEventListener("change", renderResults);
+  areaInput?.addEventListener("input", renderDeliveryFee);
+
+  renderResults();
+  renderDeliveryFee();
+
+  // Optional: expose only while testing restock(id, kg) from DevTools console
+  window.stallRestock = restock;
+}
