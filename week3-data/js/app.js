@@ -662,13 +662,19 @@ function getUnder500Total(values) {
 }
 
 function renderReport() {
-  if (!summary || !topSales) return;
-
+  const salesSummaryText = document.querySelector("#sales-summary-text");
   const total = sales.reduce((sum, amount) => sum + amount, 0);
   const average = sales.length === 0 ? 0 : total / sales.length;
   const bigCount = sales.filter((amount) => amount >= 1000).length;
   const smallest = getSmallestSale(sales);
   const under500Total = getUnder500Total(sales);
+  if (!summary || !topSales) return;
+  if (salesSummaryText) {
+    salesSummaryText.textContent =
+      sales.length === 0
+        ? "No sales recorded yet."
+        : `${sales.length} sales recorded today (Total: ${formatKsh(total)}).`;
+  }
 
   summary.textContent = "";
   addRow("Number of sales", sales.length);
