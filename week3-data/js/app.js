@@ -591,3 +591,9 @@ function renderStockList(stock) {
     .map((item, idx) => `<li>${idx + 1}. ${item}</li>`)
     .join("");
 }
+function getSortedNumbers(values, direction = "asc") {
+  const copy = values.slice();
+  return direction === "desc"
+    ? copy.sort((a, b) => b - a)
+    : copy.sort((a, b) => a - b);
+}
