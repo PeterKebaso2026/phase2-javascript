@@ -604,3 +604,30 @@ function getTopSalesPipeline(sales, minAmount = 0, limit = 3) {
     .sort((a, b) => b - a)
     .slice(0, limit);
 }
+function summarizeTopSales(sales, minAmount = 0, limit = 3) {
+  const topSales = getTopSalesPipeline(sales, minAmount, limit);
+  const total = topSales.reduce((sum, amount) => sum + amount, 0);
+  const formattedList = topSales.map((amount) => formatKsh(amount));
+
+  return {
+    items: topSales,
+    formattedList,
+    total,
+    formattedTotal: formatKsh(total),
+  };
+}
+
+function renderTopSalesPipeline(sales, minAmount = 0, limit = 3) {
+  const target = document.getElementById("top-sales-pipeline");
+  if (!target) return;
+
+  const summary = summarizeTopSales(sales, minAmount, limit);
+  if (summary.items.length === 0) {
+    target.textContent = "Top sales: none in range.";
+    return;
+  }
+
+  target.textContent =
+    `Top ${summary.items.length} sales: ${summary.formattedList.join(", ")} ` +
+    `(Subtotal: ${summary.formattedTotal})`;
+}
