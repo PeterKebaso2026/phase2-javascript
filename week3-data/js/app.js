@@ -554,3 +554,23 @@ console.log(lines.join("\n"));
   under100.addEventListener("change", renderResults);
   renderResults();
 }
+const sales = [450, 1200, 80, 3000, 950];
+
+function summarizeSales(amounts) {
+  if (!Array.isArray(amounts) || amounts.length === 0) {
+    return { total: 0, biggest: null, over1000Count: 0, average: 0 };
+  }
+
+  const total = amounts.reduce((sum, amount) => sum + amount, 0);
+  const biggest = amounts.reduce(
+    (max, amount) => (amount > max ? amount : max),
+    amounts[0],
+  );
+  const over1000Count = amounts.reduce(
+    (count, amount) => (amount > 1000 ? count + 1 : count),
+    0,
+  );
+  const average = total / amounts.length;
+
+  return { total, biggest, over1000Count, average };
+}

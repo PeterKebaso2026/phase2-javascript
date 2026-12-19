@@ -11,7 +11,6 @@
       <h1>Mama Mboga Fresh: stock and sales</h1>
 
       <table id="price-table"></table>
-
       <ul id="output"></ul>
 
       <!-- Chapter 5: Stock list widget -->
@@ -41,20 +40,22 @@
       <!-- Day 3, Chapter 5: Live product search -->
       <section id="product-search">
         <h2>Search Products</h2>
-
         <label for="search">Search products</label>
         <input type="search" id="search" placeholder="e.g. sukuma" />
-
         <label>
           <input type="checkbox" id="under-100" /> Only under KSh 100
         </label>
-
         <button type="button" id="find-btn">Find</button>
         <p id="find-result"></p>
-
         <ul id="results"></ul>
         <p id="results-count"></p>
         <p id="under-50-status"></p>
+      </section>
+
+      <!-- Day 4: Sales summary report -->
+      <section id="sales-summary" aria-live="polite">
+        <h2>Sales Summary</h2>
+        <p id="sales-summary-text">No sales recorded yet.</p>
       </section>
     </main>
     <script src="js/app.js"></script>
