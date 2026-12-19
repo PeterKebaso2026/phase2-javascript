@@ -631,3 +631,83 @@ function renderTopSalesPipeline(sales, minAmount = 0, limit = 3) {
     `Top ${summary.items.length} sales: ${summary.formattedList.join(", ")} ` +
     `(Subtotal: ${summary.formattedTotal})`;
 }
+const saleForm = document.querySelector("#sale-form");
+const saleAmount = document.querySelector("#sale-amount");
+const clearDayBtn = document.querySelector("#clear-day-btn");
+const summary = document.querySelector("#summary");
+const topSales = document.querySelector("#top-sales");
+
+function addRow(term, value) {
+  if (!summary) return;
+  const dt = document.createElement("dt");
+  const dd = document.createElement("dd");
+  dt.textContent = term;
+  dd.textContent = value;
+  summary.append(dt, dd);
+}
+
+function getSmallestSale(values) {
+  if (!Array.isArray(values) || values.length === 0) return null;
+  return values.reduce(
+    (min, amount) => (amount < min ? amount : min),
+    values[0],
+  );
+}
+
+function getUnder500Total(values) {
+  if (!Array.isArray(values)) return 0;
+  return values
+    .filter((amount) => amount < 500)
+    .reduce((sum, amount) => sum + amount, 0);
+}
+
+function renderReport() {
+  if (!summary || !topSales) return;
+
+  const total = sales.reduce((sum, amount) => sum + amount, 0);
+  const average = sales.length === 0 ? 0 : total / sales.length;
+  const bigCount = sales.filter((amount) => amount >= 1000).length;
+  const smallest = getSmallestSale(sales);
+  const under500Total = getUnder500Total(sales);
+
+  summary.textContent = "";
+  addRow("Number of sales", sales.length);
+  addRow("Total", formatKsh(total));
+  addRow("Average sale", formatKsh(Math.round(average)));
+  addRow("Smallest sale", smallest === null ? "—" : formatKsh(smallest));
+  addRow("Sales of KSh 1,000 or more", bigCount);
+  addRow("Total under KSh 500", formatKsh(under500Total));
+
+  topSales.textContent = "";
+  sales
+    .slice()
+    .sort((a, b) => b - a)
+    .slice(0, 3)
+    .forEach((amount) => {
+      const li = document.createElement("li");
+      li.textContent = formatKsh(amount);
+      topSales.append(li);
+    });
+
+  if (typeof renderTopSalesPipeline === "function") {
+    renderTopSalesPipeline(sales, 100, 3);
+  }
+}
+
+saleForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const amount = Number(saleAmount?.value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return;
+  }
+  sales.push(amount);
+  if (saleAmount) saleAmount.value = "";
+  renderReport();
+});
+
+clearDayBtn?.addEventListener("click", () => {
+  sales.length = 0;
+  renderReport();
+});
+
+renderReport();
