@@ -10,7 +10,32 @@
     <main class="app">
       <h1>Kazi List</h1>
       <p id="task-count" aria-live="polite"></p>
+
+      <form id="add-form" novalidate>
+        <div class="field">
+          <label for="new-title">New task</label>
+          <input type="text" id="new-title" maxlength="80" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="new-priority">Priority</label>
+          <select id="new-priority">
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <button type="submit">Add task</button>
+        <p id="add-error" class="error" aria-live="polite"></p>
+      </form>
+
       <ul id="task-list"></ul>
+
+      <div class="bulk-actions">
+        <button type="button" id="mark-all-done">Mark all done</button>
+        <button type="button" id="clear-done" disabled>Clear completed</button>
+      </div>
+
       <template id="task-template">
         <li class="task">
           <input type="checkbox" class="task-check" />
@@ -18,6 +43,7 @@
           <span class="badge"></span>
           <button type="button" class="details-btn">Details</button>
           <button type="button" class="delete-btn">Delete</button>
+          <button type="button" class="edit-btn">Edit</button>
         </li>
       </template>
     </main>
