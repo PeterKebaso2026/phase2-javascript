@@ -29,3 +29,8 @@
   color: #6b7280;
   padding: 0.5rem 0;
 }
+.task[data-priority="high"] .badge {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}

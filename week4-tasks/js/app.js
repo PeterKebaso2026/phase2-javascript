@@ -16,6 +16,7 @@ function el(tag, className, text) {
 function createTaskItem(task) {
   const li = template.content.firstElementChild.cloneNode(true);
   li.dataset.id = String(task.id);
+  li.dataset.priority = task.priority;
   li.classList.toggle("done", task.done);
 
   const checkbox = li.querySelector(".task-check");
@@ -25,7 +26,6 @@ function createTaskItem(task) {
   li.querySelector(".task-title").textContent = task.title;
   li.querySelector(".badge").textContent =
     task.priority === "high" ? "High" : "Normal";
-
   return li;
 }
 
