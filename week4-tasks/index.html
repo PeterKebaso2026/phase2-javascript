@@ -11,6 +11,14 @@
       <h1>Kazi List</h1>
       <p id="task-count" aria-live="polite"></p>
       <ul id="task-list"></ul>
+      <template id="task-template">
+        <li class="task">
+          <input type="checkbox" class="task-check" />
+          <span class="task-title"></span>
+          <span class="badge"></span>
+          <button type="button" class="delete-btn">Delete</button>
+        </li>
+      </template>
     </main>
 
     <script src="js/app.js"></script>

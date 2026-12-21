@@ -4,23 +4,28 @@ const tasks = [
   { id: 3, title: "Revise loops", done: false, priority: "high" },
 ];
 
+const template = document.querySelector("#task-template");
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
 function createTaskItem(task) {
-  const li = document.createElement("li");
-  li.className = "task";
+  const li = template.content.firstElementChild.cloneNode(true);
   li.dataset.id = String(task.id);
+  li.classList.toggle("done", task.done);
 
-  const title = document.createElement("span");
-  title.className = "task-title";
-  title.textContent = task.title;
+  const checkbox = li.querySelector(".task-check");
+  checkbox.checked = task.done;
+  checkbox.setAttribute("aria-label", `Mark "${task.title}" as done`);
 
-  const badge = document.createElement("span");
-  badge.className = "badge";
-  badge.textContent = task.priority === "high" ? "High" : "Normal";
+  li.querySelector(".task-title").textContent = task.title;
+  li.querySelector(".badge").textContent =
+    task.priority === "high" ? "High" : "Normal";
 
-  li.append(title, badge);
-  if (task.done) {
-    li.classList.add("done");
-  }
   return li;
 }
 
@@ -37,10 +42,7 @@ function renderTasks() {
   renderTaskCount(tasks);
 
   if (tasks.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "empty-state";
-    empty.textContent = "No tasks yet.";
-    list.append(empty);
+    list.append(el("li", "empty", "No tasks yet. Add one above."));
     return;
   }
 
