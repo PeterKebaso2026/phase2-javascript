@@ -1,21 +1,50 @@
-// ---- State ----
-let tasks = [
+"use strict";
+
+// ---- Constants & Storage ----
+const STORAGE_KEY = "kazi.tasks.v1";
+
+const DEFAULT_TASKS = [
   { id: 1, title: "Pay KPLC token", done: false, priority: "high" },
   { id: 2, title: "Buy unga", done: true, priority: "normal" },
   { id: 3, title: "Revise loops", done: false, priority: "high" },
-  {
-    id: 4,
-    title: "Inspect <b>brooder</b> wiring",
-    done: false,
-    priority: "high",
-  },
-  {
-    id: 5,
-    title: "Send weekly ledger summary",
-    done: false,
-    priority: "normal",
-  },
+  { id: 4, title: "Inspect <b>brooder</b> wiring", done: false, priority: "high" },
+  { id: 5, title: "Send weekly ledger summary", done: false, priority: "normal" },
 ];
+
+function saveTasks(nextTasks) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks));
+  } catch (error) {
+    console.warn("Could not save tasks to localStorage:", error);
+  }
+}
+
+function loadTasks() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) {
+      return DEFAULT_TASKS.map((task) => ({ ...task }));
+    }
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.filter(
+      (task) =>
+        task &&
+        typeof task.id === "number" &&
+        typeof task.title === "string" &&
+        typeof task.done === "boolean" &&
+        (task.priority === "normal" || task.priority === "high")
+    );
+  } catch (error) {
+    console.warn("Saved tasks were unreadable; resetting to empty list:", error);
+    return [];
+  }
+}
+
+// ---- State ----
+let tasks = loadTasks();
 let editingId = null;
 
 // ---- Elements ----
@@ -30,13 +59,14 @@ const titleInput = document.querySelector("#new-title");
 const priorityInput = document.querySelector("#new-priority");
 const addError = document.querySelector("#add-error");
 
-// ---- Data functions (change state, then render) ----
+// ---- Data functions (change state, save, then render) ----
 function nextId() {
   return tasks.reduce((max, task) => Math.max(max, task.id), 0) + 1;
 }
 
 function addTask(title, priority) {
   tasks.push({ id: nextId(), title, done: false, priority });
+  saveTasks(tasks);
   renderTasks();
 }
 
@@ -44,6 +74,7 @@ function toggleTask(id) {
   const task = tasks.find((t) => t.id === id);
   if (!task) return;
   task.done = !task.done;
+  saveTasks(tasks);
   renderTasks();
 }
 
@@ -51,6 +82,7 @@ function togglePriority(id) {
   const task = tasks.find((t) => t.id === id);
   if (!task) return;
   task.priority = task.priority === "high" ? "normal" : "high";
+  saveTasks(tasks);
   renderTasks();
 }
 
@@ -68,11 +100,12 @@ function saveEdit(id, newTitle) {
   const title = newTitle.trim();
   const task = tasks.find((t) => t.id === id);
   const taken = tasks.some(
-    (t) => t.id !== id && t.title.toLowerCase() === title.toLowerCase(),
+    (t) => t.id !== id && t.title.toLowerCase() === title.toLowerCase()
   );
 
   if (task && title !== "" && !taken) {
     task.title = title;
+    saveTasks(tasks);
   }
 
   editingId = null;
@@ -89,6 +122,7 @@ function deleteTask(id) {
   if (editingId === id) {
     editingId = null;
   }
+  saveTasks(tasks);
   renderTasks();
 }
 
@@ -96,6 +130,7 @@ function markAllDone() {
   tasks.forEach((task) => {
     task.done = true;
   });
+  saveTasks(tasks);
   renderTasks();
 }
 
@@ -106,6 +141,7 @@ function clearCompleted() {
   if (removedEditing) {
     editingId = null;
   }
+  saveTasks(tasks);
   renderTasks();
 }
 
@@ -120,7 +156,7 @@ function createTaskItem(task) {
   badge.textContent = task.priority === "high" ? "High" : "Normal";
   badge.setAttribute(
     "aria-label",
-    `Priority: ${task.priority}. Click to toggle`,
+    `Priority: ${task.priority}. Click to toggle`
   );
 
   const checkbox = li.querySelector(".task-check");
@@ -186,7 +222,7 @@ addForm.addEventListener("submit", (event) => {
   }
 
   const exists = tasks.some(
-    (task) => task.title.toLowerCase() === title.toLowerCase(),
+    (task) => task.title.toLowerCase() === title.toLowerCase()
   );
   if (exists) {
     addError.textContent = "You already have that task.";
@@ -204,23 +240,19 @@ list.addEventListener("click", (event) => {
   const li = event.target.closest(".task");
   if (!li) return;
   const id = Number(li.dataset.id);
+  const task = tasks.find((t) => t.id === id);
+  if (!task) return;
 
-  if (event.target.closest(".edit-btn")) {
-    startEditing(id);
-  } else if (event.target.closest(".badge")) {
-    togglePriority(id);
-  } else if (event.target.closest(".details-btn")) {
-    const task = tasks.find((t) => t.id === id);
-    if (!task) return;
-    console.log("Details:", task);
-  } else if (event.target.closest(".delete-btn")) {
-    const task = tasks.find((t) => t.id === id);
-    if (!task) return;
+  if (event.target.closest(".delete-btn")) {
     if (confirm(`Delete "${task.title}"?`)) {
       deleteTask(id);
     }
   } else if (event.target.closest(".task-check")) {
     toggleTask(id);
+  } else if (event.target.closest(".badge")) {
+    togglePriority(id);
+  } else if (event.target.closest(".edit-btn")) {
+    startEditing(id);
   }
 });
 
@@ -251,11 +283,7 @@ if (markAllBtn) {
 }
 
 if (clearBtn) {
-  clearBtn.addEventListener("click", () => {
-    if (confirm("Clear all completed tasks?")) {
-      clearCompleted();
-    }
-  });
+  clearBtn.addEventListener("click", clearCompleted);
 }
 
 // ---- Start ----
