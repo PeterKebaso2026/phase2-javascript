@@ -2,12 +2,14 @@
 
 // ---- Constants & Storage ----
 const STORAGE_KEY = "kazi.tasks.v1";
+const NAME_KEY = "kazi.name.v1";
+const PRIORITY_KEY = "kazi.priority.v1";
 
 const DEFAULT_TASKS = [
   { id: 1, title: "Pay KPLC token", done: false, priority: "high" },
   { id: 2, title: "Buy unga", done: true, priority: "normal" },
   { id: 3, title: "Revise loops", done: false, priority: "high" },
-  { id: 4, title: "Inspect <b>brooder</b> wiring", done: false, priority: "high" },
+  { id: 4, title: "Inspect <b>broader</b> wiring", done: false, priority: "high" },
   { id: 5, title: "Send weekly ledger summary", done: false, priority: "normal" },
 ];
 
@@ -16,6 +18,7 @@ function saveTasks(nextTasks) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks));
   } catch (error) {
     console.warn("Could not save tasks to localStorage:", error);
+    setStatus("Could not save tasks to local storage.");
   }
 }
 
@@ -43,6 +46,40 @@ function loadTasks() {
   }
 }
 
+function loadName() {
+  try {
+    return localStorage.getItem(NAME_KEY);
+  } catch (error) {
+    console.warn("Could not read saved name:", error);
+    return null;
+  }
+}
+
+function saveName(name) {
+  try {
+    localStorage.setItem(NAME_KEY, name);
+  } catch (error) {
+    console.warn("Could not save name:", error);
+  }
+}
+
+function loadPriority() {
+  try {
+    const saved = localStorage.getItem(PRIORITY_KEY);
+    return saved === "normal" || saved === "high" ? saved : "normal";
+  } catch (error) {
+    return "normal";
+  }
+}
+
+function savePriority(priority) {
+  try {
+    localStorage.setItem(PRIORITY_KEY, priority);
+  } catch (error) {
+    console.warn("Could not save priority:", error);
+  }
+}
+
 // ---- State ----
 let tasks = loadTasks();
 let editingId = null;
@@ -53,11 +90,35 @@ const countEl = document.querySelector("#task-count");
 const template = document.querySelector("#task-template");
 const markAllBtn = document.querySelector("#mark-all-done");
 const clearBtn = document.querySelector("#clear-done");
+const deleteAllBtn = document.querySelector("#delete-all-btn");
+const exportBtn = document.querySelector("#export-btn");
+const exportOutput = document.querySelector("#export-output");
+const statusEl = document.querySelector("#status");
 
 const addForm = document.querySelector("#add-form");
-const titleInput = document.querySelector("#new-title");
+const titleInput = document.querySelector("#new-task");
 const priorityInput = document.querySelector("#new-priority");
 const addError = document.querySelector("#add-error");
+
+const greetingEl = document.querySelector("#greeting");
+const nameForm = document.querySelector("#name-form");
+const nameInput = document.querySelector("#name-input");
+
+// ---- Status & Commit ----
+function setStatus(message) {
+  if (statusEl) {
+    statusEl.textContent = message;
+  }
+}
+
+function commit(nextTasks, statusMessage = "") {
+  tasks = nextTasks;
+  saveTasks(tasks);
+  renderTasks();
+  if (statusMessage) {
+    setStatus(statusMessage);
+  }
+}
 
 // ---- Data functions (change state, save, then render) ----
 function nextId() {
@@ -65,25 +126,27 @@ function nextId() {
 }
 
 function addTask(title, priority) {
-  tasks.push({ id: nextId(), title, done: false, priority });
-  saveTasks(tasks);
-  renderTasks();
+  const nextTasks = [
+    ...tasks,
+    { id: nextId(), title, done: false, priority },
+  ];
+  commit(nextTasks, `Added "${title}".`);
 }
 
 function toggleTask(id) {
-  const task = tasks.find((t) => t.id === id);
-  if (!task) return;
-  task.done = !task.done;
-  saveTasks(tasks);
-  renderTasks();
+  const nextTasks = tasks.map((task) =>
+    task.id === id ? { ...task, done: !task.done } : task
+  );
+  commit(nextTasks);
 }
 
 function togglePriority(id) {
-  const task = tasks.find((t) => t.id === id);
-  if (!task) return;
-  task.priority = task.priority === "high" ? "normal" : "high";
-  saveTasks(tasks);
-  renderTasks();
+  const nextTasks = tasks.map((task) =>
+    task.id === id
+      ? { ...task, priority: task.priority === "high" ? "normal" : "high" }
+      : task
+  );
+  commit(nextTasks);
 }
 
 function startEditing(id) {
@@ -103,13 +166,13 @@ function saveEdit(id, newTitle) {
     (t) => t.id !== id && t.title.toLowerCase() === title.toLowerCase()
   );
 
+  let nextTasks = tasks;
   if (task && title !== "" && !taken) {
-    task.title = title;
-    saveTasks(tasks);
+    nextTasks = tasks.map((t) => (t.id === id ? { ...t, title } : t));
   }
 
   editingId = null;
-  renderTasks();
+  commit(nextTasks);
 }
 
 function cancelEdit() {
@@ -118,34 +181,48 @@ function cancelEdit() {
 }
 
 function deleteTask(id) {
-  tasks = tasks.filter((t) => t.id !== id);
+  const nextTasks = tasks.filter((t) => t.id !== id);
   if (editingId === id) {
     editingId = null;
   }
-  saveTasks(tasks);
-  renderTasks();
+  commit(nextTasks, "Task deleted.");
 }
 
 function markAllDone() {
-  tasks.forEach((task) => {
-    task.done = true;
-  });
-  saveTasks(tasks);
-  renderTasks();
+  const nextTasks = tasks.map((task) => ({ ...task, done: true }));
+  commit(nextTasks, "Marked all tasks as done.");
 }
 
 function clearCompleted() {
   const removedEditing =
     editingId !== null && tasks.some((t) => t.id === editingId && t.done);
-  tasks = tasks.filter((t) => !t.done);
+  const nextTasks = tasks.filter((t) => !t.done);
   if (removedEditing) {
     editingId = null;
   }
-  saveTasks(tasks);
-  renderTasks();
+  commit(nextTasks, "Cleared completed tasks.");
+}
+
+function deleteAllTasks() {
+  if (!confirm("Delete all tasks?")) return;
+  editingId = null;
+  commit([], "All tasks deleted.");
 }
 
 // ---- Rendering ----
+function renderGreeting() {
+  if (!greetingEl || !nameForm) return;
+  const savedName = loadName();
+  if (savedName && savedName.trim()) {
+    greetingEl.textContent = `Karibu, ${savedName.trim()}`;
+    greetingEl.hidden = false;
+    nameForm.hidden = true;
+  } else {
+    greetingEl.hidden = true;
+    nameForm.hidden = false;
+  }
+}
+
 function createTaskItem(task) {
   const li = template.content.firstElementChild.cloneNode(true);
   li.dataset.id = String(task.id);
@@ -199,7 +276,9 @@ function renderTasks() {
   }
 
   const left = tasks.filter((t) => !t.done).length;
-  countEl.textContent = `${left} ${left === 1 ? "task" : "tasks"} left`;
+  if (countEl) {
+    countEl.textContent = `${left} ${left === 1 ? "task" : "tasks"} left`;
+  }
 
   if (markAllBtn) {
     markAllBtn.disabled = tasks.length === 0 || left === 0;
@@ -211,30 +290,54 @@ function renderTasks() {
 }
 
 // ---- Event listeners ----
-addForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const title = titleInput.value.trim();
+if (nameForm && nameInput) {
+  nameForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const cleaned = nameInput.value.trim();
+    if (!cleaned) return;
+    saveName(cleaned);
+    nameForm.reset();
+    renderGreeting();
+    setStatus(`Saved greeting for ${cleaned}.`);
+  });
+}
 
-  if (title === "") {
-    addError.textContent = "Type a task first.";
+if (priorityInput) {
+  priorityInput.value = loadPriority();
+  priorityInput.addEventListener("change", () => {
+    savePriority(priorityInput.value);
+  });
+}
+
+if (addForm && titleInput && priorityInput) {
+  addForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const title = titleInput.value.trim();
+
+    if (title === "") {
+      addError.textContent = "Type a task first.";
+      titleInput.focus();
+      return;
+    }
+
+    const exists = tasks.some(
+      (task) => task.title.toLowerCase() === title.toLowerCase()
+    );
+    if (exists) {
+      addError.textContent = "You already have that task.";
+      titleInput.focus();
+      return;
+    }
+
+    addError.textContent = "";
+    const chosenPriority = priorityInput.value;
+    savePriority(chosenPriority);
+    addTask(title, chosenPriority);
+    addForm.reset();
+    priorityInput.value = loadPriority();
     titleInput.focus();
-    return;
-  }
-
-  const exists = tasks.some(
-    (task) => task.title.toLowerCase() === title.toLowerCase()
-  );
-  if (exists) {
-    addError.textContent = "You already have that task.";
-    titleInput.focus();
-    return;
-  }
-
-  addError.textContent = "";
-  addTask(title, priorityInput.value);
-  addForm.reset();
-  titleInput.focus();
-});
+  });
+}
 
 list.addEventListener("click", (event) => {
   const li = event.target.closest(".task");
@@ -286,5 +389,18 @@ if (clearBtn) {
   clearBtn.addEventListener("click", clearCompleted);
 }
 
+if (deleteAllBtn) {
+  deleteAllBtn.addEventListener("click", deleteAllTasks);
+}
+
+if (exportBtn && exportOutput) {
+  exportBtn.addEventListener("click", () => {
+    exportOutput.textContent = JSON.stringify(tasks, null, 2);
+    exportOutput.hidden = false;
+    setStatus("Backup JSON updated below.");
+  });
+}
+
 // ---- Start ----
+renderGreeting();
 renderTasks();

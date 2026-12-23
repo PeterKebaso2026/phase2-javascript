@@ -4,23 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kazi List</title>
-    <link rel="stylesheet" href="css/styles.css" />
-    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <main class="app">
-      <h1>Kazi List</h1>
-      <p id="task-count" aria-live="polite"></p>
+      <header class="app-header">
+        <p id="greeting" class="greeting" hidden></p>
+
+        <form id="name-form" class="name-form">
+          <label for="name-input">What is your name?</label>
+          <input
+            id="name-input"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder="e.g. Peter"
+            required
+          />
+          <button type="submit">Save name</button>
+        </form>
+
+        <h1>Kazi List</h1>
+      </header>
 
       <form id="add-form" novalidate>
         <div class="field">
-          <label for="new-title">New task</label>
-          <input type="text" id="new-title" maxlength="80" autocomplete="off" />
+          <label for="new-task">New task</label>
+          <input id="new-task" name="title" type="text" required />
         </div>
 
         <div class="field">
           <label for="new-priority">Priority</label>
-          <select id="new-priority">
+          <select id="new-priority" name="priority">
             <option value="normal">Normal</option>
             <option value="high">High</option>
           </select>
@@ -30,12 +45,18 @@
         <p id="add-error" class="error" aria-live="polite"></p>
       </form>
 
-      <ul id="task-list"></ul>
+      <p id="status" class="status" aria-live="polite"></p>
 
       <div class="bulk-actions">
         <button type="button" id="mark-all-done">Mark all done</button>
         <button type="button" id="clear-done" disabled>Clear completed</button>
+        <button type="button" id="delete-all-btn">Delete all tasks</button>
+        <button type="button" id="export-btn">Export</button>
       </div>
+
+      <pre id="export-output" class="export-output" hidden></pre>
+
+      <ul id="task-list"></ul>
 
       <template id="task-template">
         <li class="task">
