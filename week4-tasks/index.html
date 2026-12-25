@@ -8,31 +8,27 @@
   </head>
   <body>
     <main class="app">
-      <header class="app-header">
-        <p id="greeting" class="greeting" hidden></p>
-
-        <form id="name-form" class="name-form">
-          <label for="name-input">What is your name?</label>
-          <input
-            id="name-input"
-            name="name"
-            type="text"
-            autocomplete="name"
-            placeholder="e.g. Peter"
-            required
-          />
-          <button type="submit">Save name</button>
-        </form>
 
         <h1>Kazi List</h1>
+        <div class="header-clock" aria-live="off">
+  <span id="header-date"></span>
+  <span id="header-clock"></span>
+</div>
       </header>
 
       <form id="add-form" novalidate>
         <div class="field">
           <label for="new-task">New task</label>
           <input id="new-task" name="title" type="text" required />
+          <label for="new-title">New task</label>
+          <input
+            type="text"
+            id="new-title"
+            name="title"
+            maxlength="80"
+            autocomplete="off"
+          />
         </div>
-
         <div class="field">
           <label for="new-priority">Priority</label>
           <select id="new-priority" name="priority">
@@ -48,12 +44,12 @@
       <p id="status" class="status" aria-live="polite"></p>
 
       <div class="bulk-actions">
+      <div class="toolbar" role="group" aria-label="Task actions">
         <button type="button" id="mark-all-done">Mark all done</button>
         <button type="button" id="clear-done" disabled>Clear completed</button>
         <button type="button" id="delete-all-btn">Delete all tasks</button>
         <button type="button" id="export-btn">Export</button>
       </div>
-
       <pre id="export-output" class="export-output" hidden></pre>
 
       <ul id="task-list"></ul>

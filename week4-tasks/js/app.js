@@ -158,7 +158,30 @@ function startEditing(id) {
   input.focus();
   input.select();
 }
+const headerDateEl = document.getElementById("header-date");
+const headerClockEl = document.getElementById("header-clock");
 
+function updateHeaderClock() {
+  const now = new Date();
+  if (headerDateEl) {
+    headerDateEl.textContent = now.toLocaleDateString("en-KE", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }
+  if (headerClockEl) {
+    headerClockEl.textContent = now.toLocaleTimeString("en-KE", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  }
+}
+
+updateHeaderClock();
+window.setInterval(updateHeaderClock, 1000);
 function saveEdit(id, newTitle) {
   const title = newTitle.trim();
   const task = tasks.find((t) => t.id === id);
