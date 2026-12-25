@@ -154,3 +154,55 @@ body {
   border: 1px solid #9ca3af;
   border-radius: 6px;
 }
+/* ---- Due Dates & State Badges ---- */
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.due-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.due-date {
+  color: #4b5563;
+  white-space: nowrap;
+}
+
+.due-badge {
+  font-size: 0.75rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  white-space: nowrap;
+}
+
+.due-overdue .due-date,
+.due-overdue .due-badge {
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.due-today .due-date,
+.due-today .due-badge {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.due-soon .due-date,
+.due-soon .due-badge {
+  color: #1e40af;
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.due-done {
+  opacity: 0.65;
+}
