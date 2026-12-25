@@ -9,20 +9,28 @@
   <body>
     <main class="app">
       <header class="app-header">
+        <p id="greeting" class="greeting" hidden></p>
+
+        <form id="name-form" class="name-form">
+          <label for="name-input">What is your name?</label>
+          <input
+            id="name-input"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder="e.g. Peter"
+            required
+          />
+          <button type="submit">Save name</button>
+        </form>
+
         <h1>Kazi List</h1>
-        <p id="task-count" aria-live="polite"></p>
       </header>
 
       <form id="add-form" novalidate>
         <div class="field">
-          <label for="new-title">New task</label>
-          <input
-            type="text"
-            id="new-title"
-            name="title"
-            maxlength="80"
-            autocomplete="off"
-          />
+          <label for="new-task">New task</label>
+          <input id="new-task" name="title" type="text" required />
         </div>
 
         <div class="field">
@@ -33,26 +41,35 @@
           </select>
         </div>
 
-        <div class="field">
-          <label for="new-due">Due date</label>
-          <input type="date" id="new-due" name="dueDate" />
-        </div>
-
         <button type="submit">Add task</button>
-
-        <p id="add-error" class="error" role="alert" aria-live="polite"></p>
+        <p id="add-error" class="error" aria-live="polite"></p>
       </form>
 
-      <div class="toolbar" role="group" aria-label="Task actions">
+      <p id="status" class="status" aria-live="polite"></p>
+
+      <div class="bulk-actions">
         <button type="button" id="mark-all-done">Mark all done</button>
-        <button type="button" id="clear-completed">Clear completed</button>
+        <button type="button" id="clear-done" disabled>Clear completed</button>
+        <button type="button" id="delete-all-btn">Delete all tasks</button>
+        <button type="button" id="export-btn">Export</button>
       </div>
 
-      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <pre id="export-output" class="export-output" hidden></pre>
 
-      <ul id="task-list" aria-label="Tasks"></ul>
+      <ul id="task-list"></ul>
+
+      <template id="task-template">
+        <li class="task">
+          <input type="checkbox" class="task-check" />
+          <span class="task-title"></span>
+          <span class="badge"></span>
+          <button type="button" class="details-btn">Details</button>
+          <button type="button" class="delete-btn">Delete</button>
+          <button type="button" class="edit-btn">Edit</button>
+        </li>
+      </template>
     </main>
 
-    <script src="js/app.js" defer></script>
+    <script src="js/app.js"></script>
   </body>
 </html>

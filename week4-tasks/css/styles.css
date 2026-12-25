@@ -154,55 +154,74 @@ body {
   border: 1px solid #9ca3af;
   border-radius: 6px;
 }
-/* ---- Due Dates & State Badges ---- */
-.task-meta {
+.app-header {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.app-header h1 {
+  margin: 0;
+}
+
+.greeting {
+  margin: 0;
+  font-weight: 600;
+  color: #111827;
+}
+
+.name-form {
+  display: flex;
   flex-wrap: wrap;
-}
-
-.due-meta {
-  display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.8rem;
+  gap: 0.5rem;
 }
 
-.due-date {
-  color: #4b5563;
-  white-space: nowrap;
+.status {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.9rem;
+  color: #374151;
 }
 
-.due-badge {
-  font-size: 0.75rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
+.status:empty {
+  display: none;
+}
+
+.bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.bulk-actions button,
+#export-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
   border: 1px solid #d1d5db;
-  white-space: nowrap;
+  background: #ffffff;
+  color: inherit;
+  cursor: pointer;
 }
 
-.due-overdue .due-date,
-.due-overdue .due-badge {
-  color: #991b1b;
-  background: #fee2e2;
+.bulk-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#delete-all-btn {
   border-color: #fca5a5;
+  color: #991b1b;
 }
 
-.due-today .due-date,
-.due-today .due-badge {
-  color: #92400e;
-  background: #fef3c7;
-  border-color: #fcd34d;
-}
-
-.due-soon .due-date,
-.due-soon .due-badge {
-  color: #1e40af;
-  background: #dbeafe;
-  border-color: #93c5fd;
-}
-
-.due-done {
-  opacity: 0.65;
+.export-output {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-x: auto;
 }
