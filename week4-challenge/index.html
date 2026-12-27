@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Duka Stock Manager — Mama Wairimu</title>
-    <meta name="description" content="Mobile-friendly stock and daily sales manager for Mama Wairimu's duka in Kayole." />
+    <meta
+      name="description"
+      content="Mobile-friendly stock and daily sales manager for Mama Wairimu's duka in Kayole."
+    />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
@@ -14,22 +17,52 @@
         <div>
           <p class="eyebrow">Kayole Retail Operations</p>
           <h1>Duka Stock Manager</h1>
-          <p class="subtitle">Track stock levels, restocks, and today's sales on your phone.</p>
+          <p class="subtitle">
+            Track stock levels, restocks, and today's sales on your phone.
+          </p>
         </div>
-        <div class="header-badge" id="today-date" aria-label="Today's date"></div>
+        <div
+          class="header-badge"
+          id="today-date"
+          aria-label="Today's date"
+        ></div>
       </div>
     </header>
     <main id="main" class="container main-layout">
-      <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div
+        id="live-status"
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
       <section class="panel summary-panel" aria-labelledby="summary-heading">
         <h2 id="summary-heading">Stock &amp; Sales Summary</h2>
         <div class="summary-grid">
-          <article class="metric-card"><p class="metric-label">Products</p><p class="metric-value" id="metric-products">0</p></article>
-          <article class="metric-card"><p class="metric-label">Units in stock</p><p class="metric-value" id="metric-units">0</p></article>
-          <article class="metric-card"><p class="metric-label">Stock value (buy)</p><p class="metric-value" id="metric-value">KSh 0</p></article>
-          <article class="metric-card"><p class="metric-label">Potential profit</p><p class="metric-value" id="metric-profit">KSh 0</p></article>
-          <article class="metric-card metric-accent"><p class="metric-label">Today's sales</p><p class="metric-value" id="metric-sales-count">0</p></article>
-          <article class="metric-card metric-accent"><p class="metric-label">Today's revenue</p><p class="metric-value" id="metric-sales-value">KSh 0</p></article>
+          <article class="metric-card">
+            <p class="metric-label">Products</p>
+            <p class="metric-value" id="metric-products">0</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-label">Units in stock</p>
+            <p class="metric-value" id="metric-units">0</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-label">Stock value (buy)</p>
+            <p class="metric-value" id="metric-value">KSh 0</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-label">Potential profit</p>
+            <p class="metric-value" id="metric-profit">KSh 0</p>
+          </article>
+          <article class="metric-card metric-accent">
+            <p class="metric-label">Today's sales</p>
+            <p class="metric-value" id="metric-sales-count">0</p>
+          </article>
+          <article class="metric-card metric-accent">
+            <p class="metric-label">Today's revenue</p>
+            <p class="metric-value" id="metric-sales-value">KSh 0</p>
+          </article>
         </div>
       </section>
       <section class="panel form-panel" aria-labelledby="add-heading">
@@ -38,12 +71,25 @@
           <div class="form-grid">
             <div class="field field-wide">
               <label for="prod-name">Product name</label>
-              <input id="prod-name" name="name" type="text" autocomplete="off" placeholder="e.g. Unga (2kg)" aria-describedby="err-name" required />
+              <input
+                id="prod-name"
+                name="name"
+                type="text"
+                autocomplete="off"
+                placeholder="e.g. Unga (2kg)"
+                aria-describedby="err-name"
+                required
+              />
               <p class="field-error" id="err-name" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="prod-category">Category</label>
-              <select id="prod-category" name="category" aria-describedby="err-category" required>
+              <select
+                id="prod-category"
+                name="category"
+                aria-describedby="err-category"
+                required
+              >
                 <option value="Food">Food</option>
                 <option value="Drinks">Drinks</option>
                 <option value="Household">Household</option>
@@ -53,22 +99,62 @@
             </div>
             <div class="field">
               <label for="prod-buy">Buying price (KSh)</label>
-              <input id="prod-buy" name="buyPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="180" aria-describedby="err-buy" required />
+              <input
+                id="prod-buy"
+                name="buyPrice"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                placeholder="180"
+                aria-describedby="err-buy"
+                required
+              />
               <p class="field-error" id="err-buy" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="prod-sell">Selling price (KSh)</label>
-              <input id="prod-sell" name="sellPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="210" aria-describedby="err-sell" required />
+              <input
+                id="prod-sell"
+                name="sellPrice"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                placeholder="210"
+                aria-describedby="err-sell"
+                required
+              />
               <p class="field-error" id="err-sell" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="prod-qty">Quantity in stock</label>
-              <input id="prod-qty" name="quantity" type="number" inputmode="numeric" step="1" min="0" placeholder="24" aria-describedby="err-qty" required />
+              <input
+                id="prod-qty"
+                name="quantity"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                min="0"
+                placeholder="24"
+                aria-describedby="err-qty"
+                required
+              />
               <p class="field-error" id="err-qty" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="prod-reorder">Reorder level</label>
-              <input id="prod-reorder" name="reorderLevel" type="number" inputmode="numeric" step="1" min="0" placeholder="10" aria-describedby="err-reorder" required />
+              <input
+                id="prod-reorder"
+                name="reorderLevel"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                min="0"
+                placeholder="10"
+                aria-describedby="err-reorder"
+                required
+              />
               <p class="field-error" id="err-reorder" aria-live="polite"></p>
             </div>
           </div>
@@ -82,17 +168,67 @@
         <div class="list-header">
           <h2 id="inventory-heading">Inventory</h2>
           <div class="search-wrap">
-            <label for="search-input" class="sr-only">Search products by name</label>
-            <input id="search-input" type="search" placeholder="Search products... (press /)" autocomplete="off" />
+            <label for="search-input" class="sr-only"
+              >Search products by name</label
+            >
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search products... (press /)"
+              autocomplete="off"
+            />
           </div>
         </div>
         <div class="filter-bar" role="group" aria-label="Filter products">
-          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All <span class="filter-count" data-count="all">0</span></button>
-          <button type="button" class="filter-btn" data-filter="low" aria-pressed="false">Low stock <span class="filter-count" data-count="low">0</span></button>
-          <button type="button" class="filter-btn" data-filter="Food" aria-pressed="false">Food <span class="filter-count" data-count="Food">0</span></button>
-          <button type="button" class="filter-btn" data-filter="Drinks" aria-pressed="false">Drinks <span class="filter-count" data-count="Drinks">0</span></button>
-          <button type="button" class="filter-btn" data-filter="Household" aria-pressed="false">Household <span class="filter-count" data-count="Household">0</span></button>
-          <button type="button" class="filter-btn" data-filter="Personal care" aria-pressed="false">Personal care <span class="filter-count" data-count="Personal care">0</span></button>
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="all"
+            aria-pressed="true"
+          >
+            All <span class="filter-count" data-count="all">0</span>
+          </button>
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="low"
+            aria-pressed="false"
+          >
+            Low stock <span class="filter-count" data-count="low">0</span>
+          </button>
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="Food"
+            aria-pressed="false"
+          >
+            Food <span class="filter-count" data-count="Food">0</span>
+          </button>
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="Drinks"
+            aria-pressed="false"
+          >
+            Drinks <span class="filter-count" data-count="Drinks">0</span>
+          </button>
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="Household"
+            aria-pressed="false"
+          >
+            Household <span class="filter-count" data-count="Household">0</span>
+          </button>
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="Personal care"
+            aria-pressed="false"
+          >
+            Personal care
+            <span class="filter-count" data-count="Personal care">0</span>
+          </button>
         </div>
         <p id="empty-state" class="empty-state" hidden></p>
         <ul id="product-list" class="product-list" aria-live="polite"></ul>
@@ -103,49 +239,145 @@
         <div class="product-top">
           <div>
             <h3 class="product-name"></h3>
-            <p class="product-meta"><span class="category-pill"></span><span class="restocked-text"></span></p>
+            <p class="product-meta">
+              <span class="category-pill"></span
+              ><span class="restocked-text"></span>
+            </p>
           </div>
           <span class="status-badge"></span>
         </div>
         <dl class="product-stats">
-          <div><dt>Sell price</dt><dd class="stat-sell"></dd></div>
-          <div><dt>Buy price</dt><dd class="stat-buy"></dd></div>
-          <div><dt>In stock</dt><dd class="stat-qty"></dd></div>
-          <div><dt>Reorder at</dt><dd class="stat-reorder"></dd></div>
+          <div>
+            <dt>Sell price</dt>
+            <dd class="stat-sell"></dd>
+          </div>
+          <div>
+            <dt>Buy price</dt>
+            <dd class="stat-buy"></dd>
+          </div>
+          <div>
+            <dt>In stock</dt>
+            <dd class="stat-qty"></dd>
+          </div>
+          <div>
+            <dt>Reorder at</dt>
+            <dd class="stat-reorder"></dd>
+          </div>
         </dl>
         <div class="product-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-action="sell">Sell 1</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="restock">Restock</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="edit">Edit</button>
-          <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-action="sell"
+          >
+            Sell 1
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            data-action="restock"
+          >
+            Restock
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="edit">
+            Edit
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            data-action="delete"
+          >
+            Delete
+          </button>
         </div>
         <form class="inline-form edit-form" hidden novalidate>
           <p class="inline-title">Edit product</p>
           <div class="inline-grid">
-            <div class="field"><label>Name</label><input name="name" type="text" required /></div>
-            <div class="field"><label>Buy price (KSh)</label><input name="buyPrice" type="number" step="any" min="0" required /></div>
-            <div class="field"><label>Sell price (KSh)</label><input name="sellPrice" type="number" step="any" min="0" required /></div>
-            <div class="field"><label>Reorder level</label><input name="reorderLevel" type="number" step="1" min="0" required /></div>
+            <div class="field">
+              <label>Name</label><input name="name" type="text" required />
+            </div>
+            <div class="field">
+              <label>Buy price (KSh)</label
+              ><input
+                name="buyPrice"
+                type="number"
+                step="any"
+                min="0"
+                required
+              />
+            </div>
+            <div class="field">
+              <label>Sell price (KSh)</label
+              ><input
+                name="sellPrice"
+                type="number"
+                step="any"
+                min="0"
+                required
+              />
+            </div>
+            <div class="field">
+              <label>Reorder level</label
+              ><input
+                name="reorderLevel"
+                type="number"
+                step="1"
+                min="0"
+                required
+              />
+            </div>
           </div>
           <p class="field-error edit-error" aria-live="polite"></p>
           <div class="inline-actions">
-            <button type="submit" class="btn btn-primary btn-sm">Save changes</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-action="cancel-edit">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">
+              Save changes
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              data-action="cancel-edit"
+            >
+              Cancel
+            </button>
           </div>
         </form>
         <form class="inline-form restock-form" hidden novalidate>
           <p class="inline-title">Restock units</p>
           <div class="inline-row">
-            <div class="field"><label>Units arrived</label><input name="units" type="number" inputmode="numeric" step="1" min="1" placeholder="12" required /></div>
-            <button type="submit" class="btn btn-secondary btn-sm">Add stock</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-action="cancel-restock">Cancel</button>
+            <div class="field">
+              <label>Units arrived</label
+              ><input
+                name="units"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                min="1"
+                placeholder="12"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">
+              Add stock
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              data-action="cancel-restock"
+            >
+              Cancel
+            </button>
           </div>
           <p class="field-error restock-error" aria-live="polite"></p>
         </form>
       </li>
     </template>
     <footer class="site-footer">
-      <div class="container"><p>Built by Peter K. Gichana &middot; Phase 2 Final Project (Duka Stock Manager)</p></div>
+      <div class="container">
+        <p>
+          Built by Peter K. Gichana &middot; Phase 2 Final Project (Duka Stock
+          Manager)
+        </p>
+      </div>
     </footer>
     <script src="js/app.js"></script>
   </body>
