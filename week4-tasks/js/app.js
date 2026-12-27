@@ -4,7 +4,7 @@
 const STORAGE_KEY = "kazi.tasks.v1";
 const NAME_KEY = "kazi.name.v1";
 const PRIORITY_KEY = "kazi.priority.v1";
-
+const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 const DEFAULT_TASKS = [
   { id: 1, title: "Pay KPLC token", done: false, priority: "high" },
   { id: 2, title: "Buy unga", done: true, priority: "normal" },
@@ -22,15 +22,22 @@ const DEFAULT_TASKS = [
     priority: "normal",
   },
 ];
-
-function saveTasks(nextTasks) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks));
-  } catch (error) {
-    console.warn("Could not save tasks to localStorage:", error);
-    setStatus("Could not save tasks to local storage.");
-  }
-}
+// Inside FILTERS:
+week: ((task) => {
+  if (task.done || !task.dueDate) return false;
+  const due = new Date(task.dueDate).getTime();
+  if (Number.isNaN(due)) return false;
+  const now = Date.now();
+  return due >= now && due <= now + MS_PER_WEEK;
+},
+  function saveTasks(nextTasks) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks));
+    } catch (error) {
+      console.warn("Could not save tasks to localStorage:", error);
+      setStatus("Could not save tasks to local storage.");
+    }
+  });
 
 function loadTasks() {
   try {
@@ -284,7 +291,26 @@ function visibleTasks() {
   const predicate = FILTERS[currentFilter] || FILTERS.all;
   return tasks.filter(predicate);
 }
+// Inside listeners:
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
 
+  const active = document.activeElement;
+  const isTypingField =
+    active &&
+    (active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.tagName === "SELECT" ||
+      active.isContentEditable);
+
+  if (isTypingField || !searchInput) return;
+
+  event.preventDefault();
+  searchInput.focus();
+  searchInput.select();
+});
 // ---- Rendering ----
 function renderGreeting() {
   if (!greetingEl || !nameForm) return;
