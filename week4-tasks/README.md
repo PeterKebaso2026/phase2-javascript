@@ -10,9 +10,9 @@ Live app: https://PeterKebaso2026.github.io/phase2-javascript/week4-tasks/
 
 - Add, edit, complete, and delete tasks
 - Due dates and overdue highlighting
-- Filter by status with live counts (`All`, `Active`, `Done`, `Overdue`) and case-insensitive search
+- Filter by status with live counts (`All`, `Active`, `Done`, `Overdue`, `Due this week`) and case-insensitive search (focus with `/` outside inputs)
 - Persistent `localStorage` state plus JSON backup export
-- Keyboard navigation, focus restoration after delete, and `aria-live` announcements
+- Keyboard navigation, `/` search shortcut (outside inputs), focus restoration after delete, and `aria-live` announcements
 
 ## What I Learned
 
