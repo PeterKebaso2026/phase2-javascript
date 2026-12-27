@@ -225,3 +225,42 @@ body {
   white-space: pre-wrap;
   overflow-x: auto;
 }
+/* Visible keyboard focus */
+:is(button, input, select, [tabindex]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ~44px touch targets */
+button,
+.filters [data-filter] {
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+}
+
+.task-check {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* Responsive form layout */
+#add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  #add-form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: end;
+  }
+}
+
+/* Prevent long titles from clipping action buttons */
+.task-title {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

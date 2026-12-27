@@ -36,7 +36,15 @@
             <option value="high">High</option>
           </select>
         </div>
+<label for="search">Search tasks</label>
+<input type="search" id="search" placeholder="Search tasks...">
 
+<div class="filters" role="group" aria-label="Filter tasks">
+  <button type="button" data-filter="all" data-label="All" aria-pressed="true">All</button>
+  <button type="button" data-filter="active" data-label="Active" aria-pressed="false">Active</button>
+  <button type="button" data-filter="done" data-label="Done" aria-pressed="false">Done</button>
+  <button type="button" data-filter="overdue" data-label="Overdue" aria-pressed="false">Overdue</button>
+</div>
         <button type="submit">Add task</button>
         <p id="add-error" class="error" aria-live="polite"></p>
       </form>
